@@ -28,12 +28,19 @@ Before taking a high-resolution STEM image of a single crystal, the operator til
 ## Repository layout
 ```
 data/
-  raw/              original .emi (FluCam) and .emd (STEM HAADF) files
-  kikuchi/cropped/  contrast-enhanced Kikuchi patterns, cropped around the beam
-  kikuchi/full/     contrast-enhanced Kikuchi patterns, full 512×512 frame
-  haadf/            contrast-enhanced STEM HAADF images
+  new_data/
+    kikuchi/          raw .emi/.ser: FluCam Kikuchi patterns + Scanning Acquire (HAADF), known tilts
+    Unknown/          raw validation files with unknown tilts
+    TIF Files Known/  TIF exports of the known images
+  processed/<known|unknown>/
+    kikuchi/cropped/  contrast-enhanced Kikuchi patterns, cropped around the beam
+    kikuchi/full/     contrast-enhanced Kikuchi patterns, full 512×512 frame
+    haadf/            contrast-enhanced STEM HAADF images
+  orginal_data/       superseded first dataset
 src/
-  load_data.py          loaders for .emd and FluCam .emi files
+  load_data.py          loaders for .emd and TIA .emi/.ser files
   visualize_data.ipynb  load, view, and export images
 ```
+
+Filenames contain the stage tilts **α then β** (e.g. `FluCam -308 +288`); the unit/scaling of these numbers is still to be confirmed. Files labelled `UNKNOWN` are for validating the tilt-estimation algorithm.
 

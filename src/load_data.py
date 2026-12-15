@@ -36,7 +36,12 @@ def load_flucam_emi(path) -> "hs.signals.Signal2D":
 def load_file(path, lazy: bool = False):
     """Load .emd with HyperSpy; .emi with HyperSpy if a .ser exists, else FluCam reader."""
     path = Path(path)
-    if path.suffix.lower() == ".emi" and not list(path.parent.glob(f"{path.stem}_*.ser")):
+    if path.suffix.lower() == ".emi":
+        if list(path.parent.glob(f"{path.stem}_*.ser")):
+            return hs.load(path, lazy=lazy)
+        same_stem_ser = path.with_suffix(".ser")  # non-standard naming, e.g. "X.emi" + "X.ser"
+        if same_stem_ser.exists():
+            return hs.load(same_stem_ser, lazy=lazy)
         return load_flucam_emi(path)
     return hs.load(path, lazy=lazy)
 
