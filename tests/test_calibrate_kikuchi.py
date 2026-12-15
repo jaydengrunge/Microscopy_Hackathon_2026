@@ -54,7 +54,9 @@ class CalibrationTests(unittest.TestCase):
         )
 
         self.assertAlmostEqual(angle_scale, camera_scale, places=12)
-        self.assertIsNone(reciprocal_scale_nm_inv_per_px(radius_px, wavelength))
+        self.assertAlmostEqual(
+            reciprocal_scale_nm_inv_per_px(radius_px, wavelength), None
+        )
 
 
 if __name__ == "__main__":
