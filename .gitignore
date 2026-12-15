@@ -2,6 +2,10 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-*/
 venv/
 .ipynb_checkpoints/
 .env
+
+# Raw microscopy data (large)
+data/

@@ -1,0 +1,4 @@
+hyperspy[all]>=2.5
+rosettasciio>=0.15
+h5py
+sparse
