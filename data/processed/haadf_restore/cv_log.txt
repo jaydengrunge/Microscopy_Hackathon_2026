@@ -1,0 +1,36 @@
+  v = np.nanmean(np.array(v), 0)
+=== hold out 22.42.59 FluCam -308 +288
+  train: 14 HAADF-out (synthetic) + 2 real pairs; held out: ['22.42.59 FluCam -308 +288']
+  it   500 loss 3.9879
+  it  1000 loss 3.5271
+  it  1500 loss 3.4803
+  it  2000 loss 3.1738
+  it  2500 loss 3.0941
+  it  3000 loss 3.1000
+  22.42.59 FluCam -308 +288    ref pole   5.7px from disk | CNN err   7.0px (±0.7) | lines-on-restored  72.6 | symmetry   0.8
+=== hold out 23.02.05 FluCam -077 +288
+  train: 14 HAADF-out (synthetic) + 2 real pairs; held out: ['23.02.05 FluCam -077 +288']
+  it   500 loss 4.0035
+  it  1000 loss 3.5575
+  it  1500 loss 3.4467
+  it  2000 loss 3.1649
+  it  2500 loss 3.0486
+  it  3000 loss 3.0348
+  23.02.05 FluCam -077 +288    ref pole  54.3px from disk | CNN err  11.8px (±4.1) | lines-on-restored 183.7 | symmetry  52.3
+=== hold out 23.29.09 FluCam -267 +183
+  train: 14 HAADF-out (synthetic) + 2 real pairs; held out: ['23.29.09 FluCam -267 +183']
+  it   500 loss 3.8676
+  it  1000 loss 3.5554
+  it  1500 loss 3.5386
+  it  2000 loss 3.2073
+  it  2500 loss 3.1184
+  it  3000 loss 3.0629
+  23.29.09 FluCam -267 +183    ref pole   2.5px from disk | CNN err   1.5px (±0.6) | lines-on-restored  57.0 | symmetry   2.3
+
+=== leave-one-pair-out summary (pole error vs HAADF-out pole, px)
+  22.42.59 FluCam -308 +288    ref pole   5.7px from disk | CNN err   7.0px (±0.7) | lines-on-restored  72.6 | symmetry   0.8
+  23.02.05 FluCam -077 +288    ref pole  54.3px from disk | CNN err  11.8px (±4.1) | lines-on-restored 183.7 | symmetry  52.3
+  23.29.09 FluCam -267 +183    ref pole   2.5px from disk | CNN err   1.5px (±0.6) | lines-on-restored  57.0 | symmetry   2.3
+  mean err_cnn              6.8
+  mean err_lines_restored   104.5
+  mean err_symmetry         18.5
