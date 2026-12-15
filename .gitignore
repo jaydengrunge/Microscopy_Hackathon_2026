@@ -6,6 +6,3 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .env
-
-# Raw microscopy data (large)
-data/
