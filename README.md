@@ -44,3 +44,42 @@ src/
 
 Filenames contain the stage tilts **α then β** (e.g. `FluCam -308 +288`); the unit/scaling of these numbers is still to be confirmed. Files labelled `UNKNOWN` are for validating the tilt-estimation algorithm.
 
+### Central-disk detection and reciprocal calibration
+
+Run the detector from the repository root to save annotated FluCam images and a
+`disk_measurements.csv` file under
+`data/processed/known/kikuchi/annotated_disks/`:
+
+```bash
+python -m src.calibrate_kikuchi
+```
+
+The detector fits circle segments at several image-contrast levels. When an
+edge is incomplete or changes curvature, it fits the longest contiguous arc
+and extrapolates the circle. Inspect the saved overlays, especially fits with
+short arcs or large RMS errors.
+
+An absolute reciprocal-space scale also needs a verified convergence
+semi-angle, or detector pixel pitch plus camera length. Accelerating voltage
+determines the relativistic electron wavelength; camera length alone does not
+give the wavelength or a pixel scale. With a known convergence semi-angle
+`α`, central-disk radius `R` in pixels, and wavelength `λ`, the reported scale
+is `α / (R λ)` in `nm⁻¹/pixel` (`q` in radians/nm is larger by `2π`). With
+detector pixel pitch `p` and camera length `L`, it is `p / (L λ)`.
+
+For example, provide calibration values only after confirming they apply to
+the FluCam acquisitions:
+
+```bash
+python -m src.calibrate_kikuchi \
+  --voltage-kv 300 \
+  --camera-length-mm 115 \
+  --convergence-semi-angle-mrad 24.46
+```
+
+The 115 mm camera length and 24.46 mrad convergence-angle values appear in a
+nearby Scanning Acquire metadata file; they are not embedded in the FluCam
+images, and the angle's semi-angle convention and applicability should be
+verified. Alternatively, pass `--detector-pixel-size-um` together with
+`--camera-length-mm`.
+
