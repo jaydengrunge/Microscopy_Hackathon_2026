@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kikuchi Calibration Verification</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #21262d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --inlier: #58a6ff;
+    --outlier: #f97316;
+    --notused: #484f58;
+    --zone: #3fb950;
+    --accent: #58a6ff;
+    --grid: rgba(139,148,158,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  .meta {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+  }
+
+  .stat-value.good { color: var(--zone); }
+  .stat-value.warn { color: var(--outlier); }
+
+  .stat-unit {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 2px;
+    font-weight: 400;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel.wide {
+    grid-column: 1 / -1;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 280px;
+  }
+
+  .chart-wrap.tall {
+    height: 320px;
+  }
+
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  th {
+    color: var(--muted);
+    font-weight: 500;
+    text-align: right;
+    padding: 4px 10px 6px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th:first-child { text-align: left; }
+
+  td {
+    padding: 5px 10px;
+    text-align: right;
+    border-bottom: 1px solid rgba(33,38,45,0.6);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  td:first-child { text-align: left; }
+
+  tr:hover td { background: rgba(88,166,255,0.04); }
+
+  .flag-inlier  { color: var(--inlier); }
+  .flag-outlier { color: var(--outlier); }
+  .flag-notused { color: var(--notused); }
+
+  .residual-bar {
+    display: inline-block;
+    height: 8px;
+    background: var(--inlier);
+    opacity: 0.6;
+    vertical-align: middle;
+    border-radius: 1px;
+    margin-left: 4px;
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .panel.wide { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Kikuchi Pattern — Tilt Calibration Verification</h1>
+  <span class="meta">TitanCubed 300 kV · 24.46 mrad convergence · disk radius ≈ 30 px · scale 0.815 mrad/px</span>
+</header>
+
+<div class="stats-row">
+  <div class="stat">
+    <span class="stat-label">zone axis  α</span>
+    <span class="stat-value good">−2.22<span class="stat-unit">°</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">zone axis  β</span>
+    <span class="stat-value good">+2.73<span class="stat-unit">°</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">RMSE α (inliers)</span>
+    <span class="stat-value">0.52<span class="stat-unit">°</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">RMSE β (inliers)</span>
+    <span class="stat-value">0.13<span class="stat-unit">°</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">pairwise Δα RMSE</span>
+    <span class="stat-value">0.82<span class="stat-unit">°</span></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">training images</span>
+    <span class="stat-value">13</span>
+  </div>
+</div>
+
+<div class="grid">
+
+  <!-- Panel 1: pole positions in image space -->
+  <div class="panel">
+    <div class="panel-title">Pole positions in image space — colored by α tilt</div>
+    <div class="chart-wrap">
+      <canvas id="chartPoles"></canvas>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--inlier)"></span>inlier</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--outlier)"></span>outlier</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--notused)"></span>not used</span>
+    </div>
+  </div>
+
+  <!-- Panel 2: predicted vs true correction -->
+  <div class="panel">
+    <div class="panel-title">Predicted correction vs true correction — α axis (inliers only)</div>
+    <div class="chart-wrap">
+      <canvas id="chartPredTrue"></canvas>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--muted)"></span>perfect agreement (diagonal)</span>
+    </div>
+  </div>
+
+  <!-- Panel 3: pairwise delta alpha -->
+  <div class="panel">
+    <div class="panel-title">Pairwise Δα — pixel-derived vs stage encoder (all inlier pairs)</div>
+    <div class="chart-wrap">
+      <canvas id="chartPairs"></canvas>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--muted)"></span>perfect agreement</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--inlier)"></span>measured pairs</span>
+    </div>
+  </div>
+
+  <!-- Panel 4: zone axis per-image consistency -->
+  <div class="panel">
+    <div class="panel-title">Per-image zone axis estimate — consistency check</div>
+    <div class="chart-wrap">
+      <canvas id="chartZA"></canvas>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-dot" style="background:var(--zone)"></span>fitted mean</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--inlier)"></span>inlier</span>
+      <span class="legend-item"><span class="legend-dot" style="background:var(--notused)"></span>not used / outlier</span>
+    </div>
+  </div>
+
+  <!-- Panel 5: full table -->
+  <div class="panel wide">
+    <div class="panel-title">All images — tilt values and residuals</div>
+    <div class="table-wrap">
+      <table id="mainTable"></table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {"rows": [{"name": "22.42.59 FluCam -308 +288", "flag": "not used", "alpha_true": -3.08, "beta_true": 2.88, "dx": -18.2, "dy": -14.3, "za_alpha": -3.9216, "za_beta": 3.1425, "pred_alpha": 0.8416, "pred_beta": -0.2625, "true_corr_alpha": -0.8591, "true_corr_beta": 0.1499}, {"name": "22.44.39 FluCam -308 +288 no haadf", "flag": "inlier", "alpha_true": -3.08, "beta_true": 2.88, "dx": 0.6, "dy": 5.9, "za_alpha": -2.8119, "za_beta": 2.8563, "pred_alpha": -0.2681, "pred_beta": 0.0237, "true_corr_alpha": -0.8591, "true_corr_beta": 0.1499}, {"name": "22.51.30 FluCam -185 +288 no haadf", "flag": "inlier", "alpha_true": -1.85, "beta_true": 2.88, "dx": 4.0, "dy": -18.1, "za_alpha": -2.6054, "za_beta": 2.8812, "pred_alpha": 0.7554, "pred_beta": -0.0012, "true_corr_alpha": 0.3709, "true_corr_beta": 0.1499}, {"name": "22.53.32 FluCam -077 +288 no haadf", "flag": "inlier", "alpha_true": -0.77, "beta_true": 2.88, "dx": 12.0, "dy": -52.3, "za_alpha": -2.9478, "za_beta": 2.878, "pred_alpha": 2.1778, "pred_beta": 0.002, "true_corr_alpha": 1.4509, "true_corr_beta": 0.1499}, {"name": "23.02.05 FluCam -077 +288", "flag": "not used", "alpha_true": -0.77, "beta_true": 2.88, "dx": -6.3, "dy": 8.3, "za_alpha": -0.4747, "za_beta": 2.9341, "pred_alpha": -0.2953, "pred_beta": -0.0541, "true_corr_alpha": 1.4509, "true_corr_beta": 0.1499}, {"name": "23.06.07 FluCam -387 +288 no haadf", "flag": "inlier", "alpha_true": -3.87, "beta_true": 2.88, "dx": -7.2, "dy": 28.6, "za_alpha": -2.6864, "za_beta": 2.8889, "pred_alpha": -1.1836, "pred_beta": -0.0089, "true_corr_alpha": -1.6491, "true_corr_beta": 0.1499}, {"name": "23.14.35 FluCam-526 +288 no haadf", "flag": "inlier", "alpha_true": -5.26, "beta_true": 2.88, "dx": -10.2, "dy": 64.0, "za_alpha": -2.5436, "za_beta": 2.8275, "pred_alpha": -2.7164, "pred_beta": 0.0525, "true_corr_alpha": -3.0391, "true_corr_beta": 0.1499}, {"name": "23.15.26 FluCam -791 +288 no haadf", "flag": "inlier", "alpha_true": -7.91, "beta_true": 2.88, "dx": -24.1, "dy": 120.2, "za_alpha": -2.8649, "za_beta": 2.842, "pred_alpha": -5.0451, "pred_beta": 0.038, "true_corr_alpha": -5.6891, "true_corr_beta": 0.1499}, {"name": "23.17.45 FluCam -791 +302 no haadf", "flag": "inlier", "alpha_true": -7.91, "beta_true": 3.02, "dx": 2.9, "dy": 127.9, "za_alpha": -2.2147, "za_beta": 2.63, "pred_alpha": -5.6953, "pred_beta": 0.39, "true_corr_alpha": -5.6891, "true_corr_beta": 0.2899}, {"name": "23.18.35 FluCam -791 329 no haadf", "flag": "inlier", "alpha_true": -7.91, "beta_true": 3.29, "dx": 23.2, "dy": 135.9, "za_alpha": -1.628, "za_beta": 2.6292, "pred_alpha": -6.282, "pred_beta": 0.6608, "true_corr_alpha": -5.6891, "true_corr_beta": 0.5599}, {"name": "23.20.19 FluCam -518 +329 no haadf", "flag": "inlier", "alpha_true": -5.18, "beta_true": 3.29, "dx": 40.3, "dy": 69.0, "za_alpha": -1.6637, "za_beta": 2.6052, "pred_alpha": -3.5163, "pred_beta": 0.6848, "true_corr_alpha": -2.9591, "true_corr_beta": 0.5599}, {"name": "23.21.37 FluCam -082 +329 no haadf", "flag": "inlier", "alpha_true": -0.82, "beta_true": 3.29, "dx": 56.4, "dy": -38.9, "za_alpha": -1.8959, "za_beta": 2.7072, "pred_alpha": 1.0759, "pred_beta": 0.5828, "true_corr_alpha": 1.4009, "true_corr_beta": 0.5599}, {"name": "23.23.08 FluCam 075 +214 no haadf", "flag": "inlier", "alpha_true": 0.75, "beta_true": 2.14, "dx": -13.7, "dy": -54.4, "za_alpha": -1.8152, "za_beta": 2.4585, "pred_alpha": 2.5652, "pred_beta": -0.3185, "true_corr_alpha": 2.9709, "true_corr_beta": -0.5901}, {"name": "23.24.20 FluCam +134 +202 no haadf", "flag": "inlier", "alpha_true": 1.34, "beta_true": 2.02, "dx": -35.9, "dy": -60.2, "za_alpha": -1.7363, "za_beta": 2.6265, "pred_alpha": 3.0763, "pred_beta": -0.6065, "true_corr_alpha": 3.5609, "true_corr_beta": -0.7101}, {"name": "23.25.00 FluCam -162 +202 no haadf", "flag": "inlier", "alpha_true": -1.62, "beta_true": 2.02, "dx": -56.5, "dy": 18.3, "za_alpha": -1.4572, "za_beta": 2.6612, "pred_alpha": -0.1628, "pred_beta": -0.6412, "true_corr_alpha": 0.6009, "true_corr_beta": -0.7101}, {"name": "23.29.09 FluCam -267 +183", "flag": "not used", "alpha_true": -2.67, "beta_true": 1.83, "dx": -20.6, "dy": -9.9, "za_alpha": -3.3443, "za_beta": 2.1097, "pred_alpha": 0.6743, "pred_beta": -0.2797, "true_corr_alpha": -0.4491, "true_corr_beta": -0.9001}, {"name": "23.29.09 FluCam 00", "flag": "not used", "alpha_true": 0.0, "beta_true": 0.0, "dx": -20.6, "dy": -9.9, "za_alpha": -0.6743, "za_beta": 0.2797, "pred_alpha": 0.6743, "pred_beta": -0.2797, "true_corr_alpha": 2.2209, "true_corr_beta": -2.7301}, {"name": "23.30.01 FluCam -267 +183 no haadf", "flag": "outlier", "alpha_true": -2.67, "beta_true": 1.83, "dx": 1.9, "dy": -0.2, "za_alpha": -2.6571, "za_beta": 1.8073, "pred_alpha": -0.0129, "pred_beta": 0.0227, "true_corr_alpha": -0.4491, "true_corr_beta": -0.9001}], "pairs": [{"true": -1.23, "px": -1.088}, {"true": -2.31, "px": -2.618}, {"true": 0.79, "px": 0.999}, {"true": 2.18, "px": 2.618}, {"true": 4.83, "px": 5.127}, {"true": 4.83, "px": 5.659}, {"true": 4.83, "px": 6.161}, {"true": 2.1, "px": 3.177}, {"true": -2.26, "px": -1.71}, {"true": -3.83, "px": -2.882}, {"true": -4.42, "px": -3.295}, {"true": -1.46, "px": 0.202}, {"true": -1.08, "px": -1.53}, {"true": 2.02, "px": 2.088}, {"true": 3.41, "px": 3.706}, {"true": 6.06, "px": 6.215}, {"true": 6.06, "px": 6.747}, {"true": 6.06, "px": 7.249}, {"true": 3.33, "px": 4.265}, {"true": -1.03, "px": -0.622}, {"true": -2.6, "px": -1.794}, {"true": -3.19, "px": -2.207}, {"true": -0.23, "px": 1.291}, {"true": 3.1, "px": 3.618}, {"true": 4.49, "px": 5.236}, {"true": 7.14, "px": 7.745}, {"true": 7.14, "px": 8.277}, {"true": 7.14, "px": 8.779}, {"true": 4.41, "px": 5.795}, {"true": 0.05, "px": 0.909}, {"true": -1.52, "px": -0.264}, {"true": -2.11, "px": -0.677}, {"true": 0.85, "px": 2.821}, {"true": 1.39, "px": 1.618}, {"true": 4.04, "px": 4.128}, {"true": 4.04, "px": 4.659}, {"true": 4.04, "px": 5.161}, {"true": 1.31, "px": 2.178}, {"true": -3.05, "px": -2.709}, {"true": -4.62, "px": -3.882}, {"true": -5.21, "px": -4.295}, {"true": -2.25, "px": -0.797}, {"true": 2.65, "px": 2.509}, {"true": 2.65, "px": 3.041}, {"true": 2.65, "px": 3.543}, {"true": -0.08, "px": 0.56}, {"true": -4.44, "px": -4.327}, {"true": -6.01, "px": -5.5}, {"true": -6.6, "px": -5.913}, {"true": -3.64, "px": -2.415}, {"true": 0.0, "px": 0.532}, {"true": 0.0, "px": 1.034}, {"true": -2.73, "px": -1.95}, {"true": -7.09, "px": -6.837}, {"true": -8.66, "px": -8.009}, {"true": -9.25, "px": -8.422}, {"true": -6.29, "px": -4.925}, {"true": 0.0, "px": 0.502}, {"true": -2.73, "px": -2.482}, {"true": -7.09, "px": -7.368}, {"true": -8.66, "px": -8.541}, {"true": -9.25, "px": -8.954}, {"true": -6.29, "px": -5.456}, {"true": -2.73, "px": -2.984}, {"true": -7.09, "px": -7.87}, {"true": -8.66, "px": -9.043}, {"true": -9.25, "px": -9.456}, {"true": -6.29, "px": -5.958}, {"true": -4.36, "px": -4.887}, {"true": -5.93, "px": -6.06}, {"true": -6.52, "px": -6.472}, {"true": -3.56, "px": -2.975}, {"true": -1.57, "px": -1.173}, {"true": -2.16, "px": -1.585}, {"true": 0.8, "px": 1.912}, {"true": -0.59, "px": -0.413}, {"true": 2.37, "px": 3.085}, {"true": 2.96, "px": 3.498}], "za_alpha": -2.220859939341523, "za_beta": 2.730129906370335, "rmse_alpha": 0.5197281233090209, "rmse_beta": 0.13399041507987144};
+
+const C = {
+  inlier:  '#58a6ff',
+  outlier: '#f97316',
+  notused: '#484f58',
+  zone:    '#3fb950',
+  muted:   '#8b949e',
+  grid:    'rgba(139,148,158,0.15)',
+  text:    '#e6edf3',
+};
+
+function flagColor(f) {
+  if (f === 'inlier')  return C.inlier;
+  if (f === 'outlier') return C.outlier;
+  return C.notused;
+}
+
+// Alpha color scale for pole plot
+function alphaColor(alpha) {
+  const mn = -8, mx = 1.5;
+  const t = Math.max(0, Math.min(1, (alpha - mn) / (mx - mn)));
+  const r = Math.round(88  + t * (88  - 24));
+  const g = Math.round(166 + t * (63  - 166));
+  const b = Math.round(255 + t * (255 - 88));
+  return `rgb(${Math.round(24 + t*(88-24))},${Math.round(63+t*(166-63))},${Math.round(88+t*(255-88))})`;
+}
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  plugins: { legend: { display: false }, tooltip: { enabled: true,
+    backgroundColor: '#161b22', borderColor: '#21262d', borderWidth: 1,
+    titleColor: '#e6edf3', bodyColor: '#8b949e',
+    titleFont: { family: 'ui-monospace', size: 11 },
+    bodyFont:  { family: 'ui-monospace', size: 11 },
+  }},
+  scales: {
+    x: { grid: { color: C.grid }, ticks: { color: C.muted, font: { family: 'ui-monospace', size: 10 } }, border: { color: C.grid } },
+    y: { grid: { color: C.grid }, ticks: { color: C.muted, font: { family: 'ui-monospace', size: 10 } }, border: { color: C.grid } },
+  }
+};
+
+// ---- Chart 1: pole positions ----
+(function() {
+  const ctx = document.getElementById('chartPoles').getContext('2d');
+  const pts = DATA.rows.map(r => ({
+    x: r.dx, y: -r.dy,  // flip y so image-space matches intuition (y up = positive)
+    label: r.name, flag: r.flag, alpha: r.alpha_true
+  }));
+  new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        data: pts,
+        pointBackgroundColor: pts.map(p => flagColor(p.flag)),
+        pointBorderColor: 'transparent',
+        pointRadius: 6,
+        pointHoverRadius: 8,
+      }]
+    },
+    options: { ...baseOpts,
+      plugins: { ...baseOpts.plugins,
+        tooltip: { ...baseOpts.plugins.tooltip, callbacks: {
+          label: ctx => {
+            const p = pts[ctx.dataIndex];
+            return [`${p.label}`, `dx=${p.x.toFixed(1)} dy=${(-p.y).toFixed(1)}`, `α=${p.alpha.toFixed(2)}°`];
+          }
+        }}
+      },
+      scales: { ...baseOpts.scales,
+        x: { ...baseOpts.scales.x, title: { display: true, text: 'dx  (pole − disk, px)', color: C.muted, font: { family: 'ui-monospace', size: 10 } } },
+        y: { ...baseOpts.scales.y, title: { display: true, text: '−dy  (up = positive α direction)', color: C.muted, font: { family: 'ui-monospace', size: 10 } } },
+      }
+    }
+  });
+})();
+
+// ---- Chart 2: pred vs true correction ----
+(function() {
+  const ctx = document.getElementById('chartPredTrue').getContext('2d');
+  const inliers = DATA.rows.filter(r => r.flag === 'inlier');
+  const pts = inliers.map(r => ({ x: r.true_corr_alpha, y: r.pred_alpha, label: r.name }));
+  const lim = 7;
+  new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { data: [{x:-lim,y:-lim},{x:lim,y:lim}], type:'line',
+          borderColor: C.muted, borderWidth: 1, borderDash: [4,4],
+          pointRadius: 0, fill: false },
+        { data: pts,
+          pointBackgroundColor: C.inlier, pointBorderColor: 'transparent',
+          pointRadius: 6, pointHoverRadius: 8 }
+      ]
+    },
+    options: { ...baseOpts,
+      plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip, callbacks: {
+        label: ctx => {
+          if (ctx.datasetIndex === 0) return null;
+          const p = pts[ctx.dataIndex];
+          return [`${p.label.slice(-20)}`, `true=${p.x.toFixed(3)}°  pred=${p.y.toFixed(3)}°`];
+        }
+      }}},
+      scales: { ...baseOpts.scales,
+        x: { ...baseOpts.scales.x, min:-lim, max:lim, title:{display:true,text:'true α correction  (°)',color:C.muted,font:{family:'ui-monospace',size:10}} },
+        y: { ...baseOpts.scales.y, min:-lim, max:lim, title:{display:true,text:'predicted α correction  (°)',color:C.muted,font:{family:'ui-monospace',size:10}} },
+      }
+    }
+  });
+})();
+
+// ---- Chart 3: pairwise ----
+(function() {
+  const ctx = document.getElementById('chartPairs').getContext('2d');
+  const pts = DATA.pairs.map(p => ({ x: p.true, y: p.px }));
+  const lim = 10.5;
+  new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { data: [{x:-lim,y:-lim},{x:lim,y:lim}], type:'line',
+          borderColor: C.muted, borderWidth: 1, borderDash: [4,4],
+          pointRadius: 0, fill: false },
+        { data: pts,
+          pointBackgroundColor: C.inlier + 'aa', pointBorderColor: 'transparent',
+          pointRadius: 4, pointHoverRadius: 6 }
+      ]
+    },
+    options: { ...baseOpts,
+      plugins: { ...baseOpts.plugins, tooltip: { ...baseOpts.plugins.tooltip, callbacks: {
+        label: ctx => {
+          if (ctx.datasetIndex === 0) return null;
+          const p = pts[ctx.dataIndex];
+          return `true=${p.x.toFixed(2)}°  from px=${p.y.toFixed(2)}°  err=${(p.y-p.x).toFixed(2)}°`;
+        }
+      }}},
+      scales: { ...baseOpts.scales,
+        x: { ...baseOpts.scales.x, min:-lim, max:lim, title:{display:true,text:'Δα true  (stage encoder, °)',color:C.muted,font:{family:'ui-monospace',size:10}} },
+        y: { ...baseOpts.scales.y, min:-lim, max:lim, title:{display:true,text:'Δα from pixel displacement  (°)',color:C.muted,font:{family:'ui-monospace',size:10}} },
+      }
+    }
+  });
+})();
+
+// ---- Chart 4: zone axis consistency ----
+(function() {
+  const ctx = document.getElementById('chartZA').getContext('2d');
+  const rows = DATA.rows;
+  const labels = rows.map((r,i) => i);
+  const zaA = rows.map(r => r.za_alpha);
+  const zaB = rows.map(r => r.za_beta);
+  const colors = rows.map(r => flagColor(r.flag));
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: rows.map((r,i) => i+1),
+      datasets: [
+        { label:'α_zone per image', data: zaA, backgroundColor: colors, borderRadius: 2 },
+      ]
+    },
+    options: { ...baseOpts,
+      plugins: { ...baseOpts.plugins,
+        annotation: undefined,
+        tooltip: { ...baseOpts.plugins.tooltip, callbacks: {
+          label: ctx => {
+            const r = rows[ctx.dataIndex];
+            return [`α_zone=${zaA[ctx.dataIndex].toFixed(3)}°`, `β_zone=${zaB[ctx.dataIndex].toFixed(3)}°`, r.name.slice(-28), r.flag];
+          }, title: () => ''
+        }}
+      },
+      scales: { ...baseOpts.scales,
+        x: { ...baseOpts.scales.x, title:{display:true,text:'image index',color:C.muted,font:{family:'ui-monospace',size:10}} },
+        y: { ...baseOpts.scales.y,
+          title:{display:true,text:'inferred α_zone  (°)',color:C.muted,font:{family:'ui-monospace',size:10}},
+          // reference lines via dataset
+        }
+      }
+    },
+    plugins: [{
+      id: 'refline',
+      afterDraw(chart) {
+        const {ctx, scales:{y,x}} = chart;
+        const yPos = y.getPixelForValue(DATA.za_alpha);
+        ctx.save();
+        ctx.strokeStyle = C.zone;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6,3]);
+        ctx.beginPath();
+        ctx.moveTo(x.left, yPos);
+        ctx.lineTo(x.right, yPos);
+        ctx.stroke();
+        ctx.fillStyle = C.zone;
+        ctx.font = '10px ui-monospace';
+        ctx.fillText(`fitted mean ${DATA.za_alpha.toFixed(2)}°`, x.right - 130, yPos - 5);
+        ctx.restore();
+      }
+    }]
+  });
+})();
+
+// ---- Table ----
+(function() {
+  const tbl = document.getElementById('mainTable');
+  const cols = ['name','flag','α true','β true','dx','dy','α_zone','β_zone','α pred err','β pred err'];
+  const hdr = document.createElement('thead');
+  hdr.innerHTML = '<tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '</tr>';
+  tbl.appendChild(hdr);
+  const tbody = document.createElement('tbody');
+  DATA.rows.forEach(r => {
+    const errA = (r.pred_alpha - r.true_corr_alpha).toFixed(3);
+    const errB = (r.pred_beta  - r.true_corr_beta ).toFixed(3);
+    const cls = r.flag === 'inlier' ? 'flag-inlier' : r.flag === 'outlier' ? 'flag-outlier' : 'flag-notused';
+    const shortName = r.name.replace(/FluCam ?/,'').replace(/ no haadf/i,'').trim();
+    const tr = document.createElement('tr');
+    tr.innerHTML = [
+      `<td>${shortName}</td>`,
+      `<td class="${cls}">${r.flag}</td>`,
+      `<td>${r.alpha_true.toFixed(2)}</td>`,
+      `<td>${r.beta_true.toFixed(2)}</td>`,
+      `<td>${r.dx.toFixed(1)}</td>`,
+      `<td>${r.dy.toFixed(1)}</td>`,
+      `<td style="color:${Math.abs(r.za_alpha - DATA.za_alpha) > 1 ? '#f97316' : '#8b949e'}">${r.za_alpha.toFixed(3)}</td>`,
+      `<td style="color:${Math.abs(r.za_beta  - DATA.za_beta)  > 0.5 ? '#f97316' : '#8b949e'}">${r.za_beta.toFixed(3)}</td>`,
+      `<td style="color:${Math.abs(errA) > 1 ? '#f97316' : '#8b949e'}">${errA}</td>`,
+      `<td style="color:${Math.abs(errB) > 0.3 ? '#f97316' : '#8b949e'}">${errB}</td>`,
+    ].join('');
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody);
+})();
+</script>
+</body>
+</html>
