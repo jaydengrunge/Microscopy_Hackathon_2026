@@ -54,11 +54,3 @@ Headline calibration and conventions confirmed by Emily.
 ## 6. What carries over to other crystals
 Carries over: the pixel scale from disk radius and convergence angle, the Bragg band widths from kV and lattice, and the alpha axis direction to about 3 deg (metadata 103.5 deg vs measured 100.4 deg).
 Needs per-holder calibration: the beta response and the rotation/sign conventions.
-
-## 7. Open items
-- **[TODO Katie]** independent polar-band pole finder; compare held-out error and try `23.32.22` (`katie_code/pole_polar.csv`).
-- **[TODO Evangeline, optional]** closed-loop simulation for the digital-twin deliverable.
-- **Done (Jayden):** trained and ran the network on an A100. The CNN path was rerun independently on CPU through `python -m src.pipeline --all --detector cnn`: all 19 poles reproduce his CSV (HAADF-in exactly, HAADF-out median 0.6 px, max 3.3 px).
-- **[TODO Jayden, optional]** does anything use the segmenter masks (`unetpp_annotate.py`)? The pole numbers do not.
-- **Done (Emily):** confirmed the 30.8 px disk radius, the calibration and the sign conventions.
-- **Done (Evangeline):** disk radius and centres for all 17 known images; blind validation (`dev_evangeline/validation/`) agrees with our leak test.
