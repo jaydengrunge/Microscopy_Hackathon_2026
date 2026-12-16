@@ -54,3 +54,6 @@ Headline calibration and conventions confirmed by Emily.
 ## 6. What carries over to other crystals
 Carries over: the pixel scale from disk radius and convergence angle, the Bragg band widths from kV and lattice, and the alpha axis direction to about 3 deg (metadata 103.5 deg vs measured 100.4 deg).
 Needs per-holder calibration: the beta response and the rotation/sign conventions.
+
+
+link to google doc: https://docs.google.com/document/d/18dDAlFUeEJ9B3ISLepbXQVIb3etMezYNMSk8Y1XqINU/edit?usp=sharing
