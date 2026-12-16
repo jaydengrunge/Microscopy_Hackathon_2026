@@ -11,7 +11,9 @@ pole_sigma_px, pole_cnn_unc_px, and alpha_true/beta_true for known images).
 
 A correction is the change to apply to the stage readout (the numbers in the filenames, "label units") that
 brings the pole to the disk centre. Negative = lower the reading. Degrees use the physical pixel scale
-(24.46 mrad convergence angle / complete-circle disk radius) and assume both axes share the same optics.
+(24.46 mrad convergence angle / complete-circle disk radius) and assume both axes share the same optics. For beta
+that makes one label unit ~0.043 deg of inferred true tilt even though the stage display shows 0.01 deg per unit, so the
+label-unit correction is what to dial and the beta degrees are an inference.
 
 Calibrations:
   clean   (default) perpendicular-axes fit on known images with beta >= 288; the lower-beta labels disagree with how
@@ -42,6 +44,7 @@ CLEAN_BETA_MIN = 288
 FAR_PX = 100
 POLE_SIGMA_NEAR, POLE_SIGMA_FAR = 4.0, 7.0     # px; bootstrap of the Hough lines (verify/pole_uncertainty.py)
 MIN_HAADF_IN_SIGMA = 5.0
+ALPHA_TESTED_UNITS = 250                       # alpha extrapolation tested to this distance (verify/extrapolation_tests.py)
 
 
 # ----------------------------------------------------------------------------- input
@@ -154,7 +157,9 @@ def predict(model, row):
         flags.append(f"far pole ({np.hypot(*row['d']):.0f} px)")
     for k, nm in enumerate(("alpha", "beta")):
         over = max(model.lo[k] - tilt[k], tilt[k] - model.hi[k])
-        if over > model.cal_sigma[k]:
+        if k == 0 and model.cal_sigma[0] < over <= ALPHA_TESTED_UNITS:
+            flags.append(f"note: alpha {over:.0f} units beyond calibrated range (tested to ~{ALPHA_TESTED_UNITS} units; adds ~0.2-0.3 deg)")
+        elif over > model.cal_sigma[k]:
             flags.append(f"extrapolating {nm} {over:.0f} units beyond calibrated range")
     if row["label"] is not None and row["name"] not in model.training:
         flags.append("not in the calibration set")
