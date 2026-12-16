@@ -49,19 +49,39 @@ ALPHA_TESTED_UNITS = 250                       # alpha extrapolation tested to t
 
 # ----------------------------------------------------------------------------- input
 def load_rows(path):
+    """Full CSV (as written by find_centers.py --cnn) or a minimal one.
+
+    Minimal detector CSV: name, disk_x, disk_y, pole_x, pole_y; optional pole_sigma_px, method, haadf_in (0/1), usable (0/1).
+    Anything else (split, tilt labels, HAADF-in flag) is looked up by image name in DEFAULT_POLES.
+    """
+    path = Path(path)
+    ref = {} if path.resolve() == DEFAULT_POLES.resolve() else {r["name"]: r for r in csv.DictReader(open(DEFAULT_POLES))}
+    flag = lambda v: str(v).strip().lower() in ("1", "true", "yes")
     rows = []
     for r in csv.DictReader(open(path)):
         if "FluCam 00" in r["name"]:                       # duplicate of 23.29.09
             continue
-        known = r["split"] == "known"
+        base = ref.get(r["name"], {})
+        split = r.get("split") or base.get("split") or "unknown"
+        disk = np.array([float(r["disk_x"]), float(r["disk_y"])])
+        pole = np.array([float(r["pole_x"]), float(r["pole_y"])])
+        d = np.array([float(r["dx"]), float(r["dy"])]) if r.get("dx") else pole - disk
+        label = None
+        if split == "known":
+            src = r if r.get("alpha_true") else base
+            if not src.get("alpha_true"):
+                raise KeyError(f"{r['name']}: known image with no tilt label (add alpha_true/beta_true or use a name from {DEFAULT_POLES.name})")
+            label = np.array([float(src["alpha_true"]), float(src["beta_true"])])
+        method = r.get("method") or "external"
+        if r.get("haadf_in"):
+            haadf_in = flag(r["haadf_in"])
+        else:
+            haadf_in = not (base.get("method") or method).startswith("lines")
         rows.append(dict(
-            name=r["name"], split=r["split"],
-            d=np.array([float(r["dx"]), float(r["dy"])]),
-            label=np.array([float(r["alpha_true"]), float(r["beta_true"])]) if known else None,
-            method=r["method"], sigma_csv=float(r["pole_sigma_px"]),
-            cnn_unc=r.get("pole_cnn_unc_px") or "", cal_flag=r.get("calibration", ""),
-            haadf_in=not r["method"].startswith("lines"),
-            usable="too high" not in r["method"]))
+            name=r["name"], split=split, d=d, label=label, method=method,
+            sigma_csv=float(r.get("pole_sigma_px") or 5.0), cnn_unc=r.get("pole_cnn_unc_px") or "",
+            cal_flag=r.get("calibration") or base.get("calibration", ""), haadf_in=haadf_in,
+            usable=("too high" not in method) and (not r.get("usable") or flag(r["usable"]))))
     return rows
 
 
@@ -179,7 +199,8 @@ def describe(model, row, p):
     sdeg = p["sigma"] * model.deg_per_unit
     print(f"{row['name']}   [{row['method'].split(' [')[0]}; pole {np.hypot(*row['d']):.0f} px from disk]")
     if not row["usable"]:
-        print("  NO PREDICTION: " + p["flags"][0] + f" (CNN uncertainty {row['cnn_unc']} px)")
+        extra = f" (CNN uncertainty {row['cnn_unc']} px)" if row["cnn_unc"] else " (run with the CNN detector: --detector cnn)"
+        print("  NO PREDICTION: " + p["flags"][0] + extra)
         return
     for k, nm in enumerate(("alpha", "beta ")):
         print(f"  {nm}  {words(p['corr'][k]):>14s} {unit_s(p['corr'][k])} ({deg[k]:+.2f} deg)   +- {p['sigma'][k]:.0f} units ({sdeg[k]:.2f} deg)")
