@@ -1,0 +1,19 @@
+name,disk_x,disk_y,radius_px,radius_sigma_px,method
+22.42.59 FluCam -308 +288,257.63,256.73,31.09,0.69,radial_edge_frac0.92
+22.44.39 FluCam -308 +288 no HAADF,257.4,256.32,31.0,0.67,radial_edge_frac0.92
+22.51.30 FluCam -185 +288 no HAADF,258.33,252.4,32.58,2.15,radial_edge_frac0.92
+22.53.32 FluCam -077 +288 no haadf,258.31,252.78,32.07,4.09,radial_edge_frac0.92
+23.02.05 FluCam -077 +288,257.22,252.75,32.67,2.88,radial_edge_frac0.92
+23.06.07 FluCam -387 +288 no haadf,256.86,259.88,33.82,2.25,radial_edge_frac0.92
+23.14.35 FluCam-526 +288 no haadf,257.93,257.08,28.3,3.68,radial_edge_frac0.92
+23.15.26 FluCam -791 +288 no haadf,257.54,255.33,30.56,0.57,radial_edge_frac0.92
+23.17.45 FluCam -791 +302 no haadf,257.92,255.34,30.43,0.47,radial_edge_frac0.92
+23.18.35 FluCam -791 329 no haadf,258.12,254.91,29.76,0.41,radial_edge_frac0.92
+23.20.19 FluCam -518 +329 no haadf,257.84,254.62,30.08,0.49,radial_edge_frac0.92
+23.21.37 FluCam -082 +329 no haadf,257.58,254.42,30.7,1.13,radial_edge_frac0.92
+23.23.08 FluCam 075 +214 no haadf,256.98,255.04,30.99,0.9,radial_edge_frac0.92
+23.24.20 FluCam +134 +202 no haadf,258.22,254.18,30.78,2.0,radial_edge_frac0.92
+23.25.00 FluCam -162 +202 no haadf,257.67,255.49,30.42,1.19,radial_edge_frac0.92
+23.29.09 FluCam -267 +183,257.57,255.27,30.8,0.27,radial_edge_frac0.92
+23.29.09 FluCam 00,257.57,255.27,30.8,0.27,radial_edge_frac0.92
+23.30.01 FluCam -267 +183 no haadf,257.61,255.26,30.96,0.31,radial_edge_frac0.92

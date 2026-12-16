@@ -1,0 +1,23 @@
+blind_id,original_name,alpha_true_deg,beta_true_deg,metadata_stripped
+raw_000.tif,FluCam CCD -267 +183 no haadf.tif,-2.67,1.83,yes
+raw_001.tif,FluCam CCD-526 +288.tif,-5.26,2.88,yes
+raw_002.tif,FluCam CCD -387 +288.tif,-3.87,2.88,yes
+raw_003.tif,FluCam CCD -308 +288 no HAADF.tif,-3.08,2.88,yes
+raw_004.tif,FluCam CCD -185 +288 no haadf.tif,-1.85,2.88,yes
+raw_005.tif,FluCam CCD -791 +288 no haadf.tif,-7.91,2.88,yes
+raw_006.jpg,FluCam CCD -077 +288 no haadf.jpg,-0.77,2.88,yes
+raw_007.tif,Acquire HAADF 221756 00.tif,,,yes
+raw_008.tif,FluCam CCD +075 +214.tif,0.75,2.14,yes
+raw_009.tif,FluCam CCD -791 +329 no haadf.tif,-7.91,3.29,yes
+raw_010.tif,FluCam CCD -308 +288.tif,-3.08,2.88,yes
+raw_011.tif,Acquire HAADF 223753 -308 +288.tif,,,yes
+raw_012.tif,FluCam CCD -077 +288 no haadf.tif,-0.77,2.88,yes
+raw_013.tif,Acquire HAADF223907 -308 +288.tif,,,yes
+raw_014.tif,FluCam CCD -267 +183.tif,-2.67,1.83,yes
+raw_015.tif,FluCam CCD +134 +202.tif,1.34,2.02,yes
+raw_016.tif,FluCam CCD -082 +329.tif,-0.82,3.29,yes
+raw_017.tif,FluCam CCD -162+202.tif,-1.62,2.02,yes
+raw_018.tif,FluCam CCD -518 +329.tif,-5.18,3.29,yes
+raw_019.tif,FluCam CCD -791 +329 .tif,-7.91,3.29,yes
+raw_020.tif,FluCam CCD -077 +288.tif,-0.77,2.88,yes
+raw_021.tif,FluCam CCD -791 +302.tif,-7.91,3.02,yes
