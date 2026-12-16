@@ -44,7 +44,10 @@ CLEAN_BETA_MIN = 288
 FAR_PX = 100
 POLE_SIGMA_NEAR, POLE_SIGMA_FAR = 4.0, 7.0     # px; bootstrap of the Hough lines (verify/pole_uncertainty.py)
 MIN_HAADF_IN_SIGMA = 5.0
-ALPHA_TESTED_UNITS = 250                       # alpha extrapolation tested to this distance (verify/extrapolation_tests.py)
+# slope error that grows with distance from the aligned position (verify/old_data_check.py): alpha 7% between sessions
+# (0.267 vs 0.249 px/unit); beta slope differs between tilt windows (~0.6 vs 1.06 px/unit), 25% assumed within a nearby window
+SLOPE_REL_ERR = np.array([0.07, 0.25])
+ALPHA_TESTED_UNITS = 250                      # alpha extrapolation tested to this distance (verify/extrapolation_tests.py)
 
 
 # ----------------------------------------------------------------------------- input
@@ -167,7 +170,7 @@ def predict(model, row):
     rel = model.J @ row["d"]
     tilt = model.t0 + rel
     sp = pole_sigma(row)
-    sigma = np.sqrt(model.cal_sigma ** 2 + (sp * np.sqrt((model.J ** 2).sum(1))) ** 2)
+    sigma = np.sqrt(model.cal_sigma ** 2 + (sp * np.sqrt((model.J ** 2).sum(1))) ** 2 + (SLOPE_REL_ERR * np.abs(rel)) ** 2)
     flags = []
     if not row["usable"]:
         flags.append("NOT USABLE: HAADF-in pole too uncertain")
@@ -213,14 +216,10 @@ def describe(model, row, p):
 
 
 # ----------------------------------------------------------------------------- batch
-def run_all(model, rows, kind, path, out):
-    records = []
-    print(f"calibration: {model.name} ({model.note})")
-    print(f"  aligned at alpha {model.t0[0]:+.0f}, beta {model.t0[1]:+.0f}; calibrated range alpha {model.lo[0]:.0f}..{model.hi[0]:.0f}, "
-          f"beta {model.lo[1]:.0f}..{model.hi[1]:.0f}; 1 unit = {model.deg_per_unit[0]:.4f} / {model.deg_per_unit[1]:.4f} deg; "
-          f"stated sigma {model.cal_sigma[0]:.0f} / {model.cal_sigma[1]:.0f} units\n")
+def evaluate(model, rows, kind):
+    """Predict every usable known image without using its own label: leave-one-out for images in the calibration set."""
     in_key = "in calibration (in-sample)" if kind == "emily" else "in calibration (leave-one-out)"
-    scored = {in_key: [], "not in calibration": []}
+    scored, records = {in_key: [], "not in calibration": []}, []
     for row in rows:
         if row["label"] is None or not row["usable"]:
             continue
@@ -231,9 +230,33 @@ def run_all(model, rows, kind, path, out):
                 else (lambda r: r["name"] != row["name"])
             m = build_linear(rows, keep, kind)
         p = predict(m, row)
+        if in_cal:
+            p["flags"] = [f for f in p["flags"] if "calibration set" not in f] + ["held out (own label not used)"]
         err = p["tilt"] - row["label"]
         scored[in_key if in_cal else "not in calibration"].append(err)
         records.append((row, p, err))
+    return records, scored, in_key
+
+
+def write_csv(records, model, out):
+    with open(out, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["name", "split", "method", "pole_dist_px", "corr_alpha_units", "corr_beta_units", "corr_alpha_deg", "corr_beta_deg",
+                    "sigma_alpha_units", "sigma_beta_units", "label_alpha", "label_beta", "pred_alpha", "pred_beta", "flags"])
+        for row, p, err in records:
+            lab = row["label"] if row["label"] is not None else (float("nan"), float("nan"))
+            deg = p["corr"] * model.deg_per_unit
+            w.writerow([row["name"], row["split"], row["method"], f"{np.hypot(*row['d']):.1f}", *np.round(p["corr"], 1), *np.round(deg, 3),
+                        *np.round(p["sigma"], 1), *lab, *np.round(p["tilt"], 1), "; ".join(p["flags"])])
+
+
+def run_all(model, rows, kind, path, out):
+    records = []
+    print(f"calibration: {model.name} ({model.note})")
+    print(f"  aligned at alpha {model.t0[0]:+.0f}, beta {model.t0[1]:+.0f}; calibrated range alpha {model.lo[0]:.0f}..{model.hi[0]:.0f}, "
+          f"beta {model.lo[1]:.0f}..{model.hi[1]:.0f}; 1 unit = {model.deg_per_unit[0]:.4f} / {model.deg_per_unit[1]:.4f} deg; "
+          f"stated sigma {model.cal_sigma[0]:.0f} / {model.cal_sigma[1]:.0f} units\n")
+    records, scored, in_key = evaluate(model, rows, kind)
     print(f"{'image':38s} {'label (a,b)':>13s} {'predicted (a,b)':>16s} {'error units (a,b)':>18s}  flags")
     for row, p, err in sorted(records, key=lambda x: (x[0]["label"][1], x[0]["label"][0])):
         print(f"{row['name'][:38]:38s} ({row['label'][0]:+5.0f},{row['label'][1]:+4.0f})  ({p['tilt'][0]:+6.0f},{p['tilt'][1]:+5.0f})   "
@@ -251,15 +274,7 @@ def run_all(model, rows, kind, path, out):
             describe(model, row, p)
             records.append((row, p, None))
     if out:
-        with open(out, "w", newline="") as f:
-            w = csv.writer(f)
-            w.writerow(["name", "split", "method", "pole_dist_px", "corr_alpha_units", "corr_beta_units", "corr_alpha_deg", "corr_beta_deg",
-                        "sigma_alpha_units", "sigma_beta_units", "label_alpha", "label_beta", "pred_alpha", "pred_beta", "flags"])
-            for row, p, err in records:
-                lab = row["label"] if row["label"] is not None else (float("nan"), float("nan"))
-                deg = p["corr"] * model.deg_per_unit
-                w.writerow([row["name"], row["split"], row["method"], f"{np.hypot(*row['d']):.1f}", *np.round(p["corr"], 1), *np.round(deg, 3),
-                            *np.round(p["sigma"], 1), *lab, *np.round(p["tilt"], 1), "; ".join(p["flags"])])
+        write_csv(records, model, out)
         print(f"\nwrote {out}")
 
 

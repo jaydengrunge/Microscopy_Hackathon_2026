@@ -14,6 +14,10 @@ New code is in `verify/` and `src/predict_tilt.py` (`--calibration emily` calls 
 4. **Unknown `23.33.54`:** Δα about -4.1 deg. Δβ is -68 / -126 / -216 readout units depending on the calibration (clean / yours / all).
    α is outside the calibrated range. `23.32.22` is not usable (CNN too uncertain), and we could not confirm the two unknowns are one stage position.
 
+5. **An independent session (`data/old_data`, `verify/old_data_check.py`).** α reproduces: 0.267 vs 0.249 px/unit, axis 99.1 vs 100.4 deg, linear to α = +312.
+   β does not: over β -89..+45 the pole moves -0.6 px/unit along the same axis where the new session gave +1.06 (opposite direction, smaller size), and the response turns back past β ~ +55.
+   So β needs a calibration per session, while α transfers. We use the local slope for the unknown (same session, β next to the 288-329 window) and quote a wider β uncertainty (~+-20 units).
+
 Caveat: the β >= 288 subset was chosen after seeing the data, so its accuracy is optimistic. All-image leave-one-out is +-0.66 / 0.95 deg.
 
 ## Open questions (nobody we can reach knows; we report them as limitations)
