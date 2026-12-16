@@ -17,7 +17,7 @@ label-unit correction is what to dial and the beta degrees are an inference.
 
 Calibrations:
   clean   (default) perpendicular-axes fit on known images with beta >= 288; the lower-beta labels disagree with how
-          the pattern moves (see verify/NOTES_FOR_EMILY.md)
+          the pattern moves (probably stage drift or hysteresis; see WRITEUP.md and verify/clean_performance.py)
   all     same fit on every known image
   emily   src/tilt_calibration.py (calibrate_from_csv); uses her convention that one label unit is 0.01 deg
 """

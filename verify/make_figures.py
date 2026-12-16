@@ -7,7 +7,6 @@
 """
 import argparse
 import glob
-import math
 import sys
 from pathlib import Path
 

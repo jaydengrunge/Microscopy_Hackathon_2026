@@ -9,7 +9,6 @@ calibration fitted without it.  Degrees carry an extra +-12% scale uncertainty.
   Part 1  performance on the clean images: per image, summary, subsets
   Part 2  evidence for setting the other five aside: separate fits, shift-only test, time control, timeline
 """
-import math
 import sys
 from pathlib import Path
 
