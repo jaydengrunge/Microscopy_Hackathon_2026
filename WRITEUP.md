@@ -3,7 +3,7 @@
 Team Kikuchi Kikuchi Coo. Challenge 1.28 (Rosa E. Diaz, Roy D. Pena, Purdue). Draft with real numbers; items marked **[TODO owner]** are waiting on someone.
 
 ## 1. What we built
-A pipeline that takes one FluCam Kikuchi pattern of AlGaAs/GaAs near [110] and returns how far, and which way, to tilt alpha and beta to centre the zone axis, with an uncertainty and quality flags.
+A pipeline that takes a series of FluCam Kikuchi images of AlGaAs/GaAs near [110] and returns how far, and which way, to tilt alpha and beta to center the zone axis, with an uncertainty and quality flags.
 ```
 raw image -> disk + HAADF check -> contrast enhancement -> pole (band convergence point) -> pole offset from disk centre -> alpha/beta correction
 ```
