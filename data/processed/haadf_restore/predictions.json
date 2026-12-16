@@ -1,0 +1,182 @@
+{
+  "known/22.42.59 FluCam -308 +288": {
+    "pole": [
+      255.5152521479052,
+      260.8274391407448
+    ],
+    "unc": 0.2799981408166719,
+    "haadf": true,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/22.42.59 FluCam -308 +288.png"
+  },
+  "known/22.44.39 FluCam -308 +288 no HAADF": {
+    "pole": [
+      255.21010324556818,
+      261.9561880595846
+    ],
+    "unc": 0.6950071020080355,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/22.44.39 FluCam -308 +288 no HAADF.png"
+  },
+  "known/22.51.30 FluCam -185 +288 no HAADF": {
+    "pole": [
+      264.69808428485123,
+      234.11963179055695
+    ],
+    "unc": 1.3457214965216544,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/22.51.30 FluCam -185 +288 no HAADF.png"
+  },
+  "known/22.53.32 FluCam -077 +288 no haadf": {
+    "pole": [
+      267.8489693833128,
+      207.12064609175246
+    ],
+    "unc": 2.912335332982151,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/22.53.32 FluCam -077 +288 no haadf.png"
+  },
+  "known/23.02.05 FluCam -077 +288": {
+    "pole": [
+      268.08749719507176,
+      201.1116945045069
+    ],
+    "unc": 0.40005341784169424,
+    "haadf": true,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.02.05 FluCam -077 +288.png"
+  },
+  "known/23.06.07 FluCam -387 +288 no haadf": {
+    "pole": [
+      252.6643300524778,
+      286.67825976810747
+    ],
+    "unc": 1.0270359101121365,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.06.07 FluCam -387 +288 no haadf.png"
+  },
+  "known/23.14.35 FluCam-526 +288 no haadf": {
+    "pole": [
+      248.3638168003015,
+      312.8357482073344
+    ],
+    "unc": 1.2408793876658468,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.14.35 FluCam-526 +288 no haadf.png"
+  },
+  "known/23.15.26 FluCam -791 +288 no haadf": {
+    "pole": [
+      244.81226183893438,
+      322.63736407422385
+    ],
+    "unc": 89.1273000696769,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.15.26 FluCam -791 +288 no haadf.png"
+  },
+  "known/23.17.45 FluCam -791 +302 no haadf": {
+    "pole": [
+      261.5528484485542,
+      323.6818621835164
+    ],
+    "unc": 101.62387074936716,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.17.45 FluCam -791 +302 no haadf.png"
+  },
+  "known/23.18.35 FluCam -791 329 no haadf": {
+    "pole": [
+      170.31795363219334,
+      246.95973155062347
+    ],
+    "unc": 100.5016949773998,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.18.35 FluCam -791 329 no haadf.png"
+  },
+  "known/23.20.19 FluCam -518 +329 no haadf": {
+    "pole": [
+      279.1989850129632,
+      296.80252975957325
+    ],
+    "unc": 4.560687230216403,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.20.19 FluCam -518 +329 no haadf.png"
+  },
+  "known/23.21.37 FluCam -082 +329 no haadf": {
+    "pole": [
+      287.02577883251826,
+      232.3590128734206
+    ],
+    "unc": 10.278464717955858,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.21.37 FluCam -082 +329 no haadf.png"
+  },
+  "known/23.23.08 FluCam 075 +214 no haadf": {
+    "pole": [
+      246.94096621218853,
+      206.76108851408677
+    ],
+    "unc": 3.980656374909533,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.23.08 FluCam 075 +214 no haadf.png"
+  },
+  "known/23.24.20 FluCam +134 +202 no haadf": {
+    "pole": [
+      233.75139703564008,
+      211.16026375420813
+    ],
+    "unc": 6.641753902427914,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.24.20 FluCam +134 +202 no haadf.png"
+  },
+  "known/23.25.00 FluCam -162 +202 no haadf": {
+    "pole": [
+      207.40024527796515,
+      268.980327343982
+    ],
+    "unc": 1.0852350558741026,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.25.00 FluCam -162 +202 no haadf.png"
+  },
+  "known/23.29.09 FluCam -267 +183": {
+    "pole": [
+      255.34898395128423,
+      254.78399739503885
+    ],
+    "unc": 0.48109817775889996,
+    "haadf": true,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.29.09 FluCam -267 +183.png"
+  },
+  "known/23.29.09 FluCam 00": {
+    "pole": [
+      255.34898395128423,
+      254.78399739503885
+    ],
+    "unc": 0.48109817775889996,
+    "haadf": true,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.29.09 FluCam 00.png"
+  },
+  "known/23.30.01 FluCam -267 +183 no haadf": {
+    "pole": [
+      256.92800351214277,
+      255.28206405977562
+    ],
+    "unc": 0.9336431703326032,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/known/kikuchi/restored/23.30.01 FluCam -267 +183 no haadf.png"
+  },
+  "unknown/23.32.22 FluCam UNKNOWN": {
+    "pole": [
+      288.8557344272109,
+      247.1750847336258
+    ],
+    "unc": 84.09140982497621,
+    "haadf": true,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/unknown/kikuchi/restored/23.32.22 FluCam UNKNOWN.png"
+  },
+  "unknown/23.33.54 FluCam UNKNOWN": {
+    "pole": [
+      297.41342294410276,
+      292.65597304230846
+    ],
+    "unc": 70.35988020107749,
+    "haadf": false,
+    "restored": "/data/jgrunde/Microscopy_Hackathon_2026/data/processed/unknown/kikuchi/restored/23.33.54 FluCam UNKNOWN.png"
+  }
+}
