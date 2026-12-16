@@ -71,6 +71,11 @@ def verdict(a, b):
 
 # ----------------------------------------------------------------- rulers A, B, C
 def ruler_disk():
+    ev = ROOT / "dev_evangeline/disk_radius.csv"
+    if ev.exists():                       # per-image core-edge fits, all 17 known images (median 30.8 px)
+        R = np.array([float(r["radius_px"]) for r in csv.DictReader(open(ev)) if "FluCam 00" not in r["name"]])
+        s = CONV_MRAD / R
+        return float(np.median(s)), float(np.percentile(s, 16)), float(np.percentile(s, 84)), float(np.median(R)), len(R), len(R)
     # partial-arc circle fits are unreliable (radii 21-48 px); use complete circles only
     rows = [r for r in csv.DictReader(open(DISKS_CSV))
             if "no aperture" not in r["filename"] and "FluCam 00" not in r["filename"]]
@@ -199,8 +204,8 @@ def main():
 
     print("=" * 74, "\nRULERS  (mrad per pixel; the four should agree)\n" + "=" * 74, sep="")
     sA, sA_lo, sA_hi, Rmed, n_good, n_all = ruler_disk()
-    print(f"A  disk radius  : {sA:.3f}   (median radius {Rmed:.1f}px from {n_good} complete-circle fits of {n_all}; "
-          f"range {sA_lo:.3f}-{sA_hi:.3f})")
+    print(f"A  disk radius  : {sA:.3f}   (median radius {Rmed:.1f}px from {n_good} of {n_all} fits; "
+          f"68% range {sA_lo:.3f}-{sA_hi:.3f}; the earlier 34.7 px shoulder estimate would give 0.705)")
 
     a_slope, n_a, ci = alpha_series(known)
     a_mag = float(np.linalg.norm(a_slope))

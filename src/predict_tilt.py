@@ -39,7 +39,9 @@ sys.path.insert(0, str(ROOT))
 
 DEFAULT_POLES = ROOT / "data/processed/tilt_results_cnn.csv"
 DISKS = ROOT / "data/processed/known/kikuchi/annotated_disks/disk_measurements.csv"
+DISK_RADIUS_CSV = ROOT / "dev_evangeline/disk_radius.csv"
 CONV_MRAD = 24.46
+DEG_SCALE_REL_ERR = 0.12      # degree values are uncertain by this much: disk radius 30.8 px (core edge) vs 34.7 px (shoulder)
 CLEAN_BETA_MIN = 288
 FAR_PX = 100
 POLE_SIGMA_NEAR, POLE_SIGMA_FAR = 4.0, 7.0     # px; bootstrap of the Hough lines (verify/pole_uncertainty.py)
@@ -93,11 +95,18 @@ def pole_sigma(row):
     return max(s, row["sigma_csv"], MIN_HAADF_IN_SIGMA) if row["haadf_in"] else s
 
 
-def physical_px_per_deg():
+def disk_radius_px():
+    """Median disk radius: Evangeline's per-image core-edge fits (17 images, 30.8 px) if present, else Emily's complete circles (34.7 px, 4 images)."""
+    if DISK_RADIUS_CSV.exists():
+        return float(np.median([float(r["radius_px"]) for r in csv.DictReader(open(DISK_RADIUS_CSV)) if "FluCam 00" not in r["name"]]))
     radii = [float(r["radius_px"]) for r in csv.DictReader(open(DISKS))
              if "no aperture" not in r["filename"] and "FluCam 00" not in r["filename"]
              and float(r["arc_span_deg"]) >= 340 and float(r["fit_rms_px"]) < 0.5]
-    return (math.pi / 180 * 1000) / (CONV_MRAD / float(np.median(radii)))
+    return float(np.median(radii))
+
+
+def physical_px_per_deg():
+    return (math.pi / 180 * 1000) / (CONV_MRAD / disk_radius_px())
 
 
 # ----------------------------------------------------------------------------- calibrations
@@ -213,6 +222,7 @@ def describe(model, row, p):
         print(f"  labelled tilt ({row['label'][0]:+.0f}, {row['label'][1]:+.0f}); prediction error ({err[0]:+.0f}, {err[1]:+.0f}) units")
     for f in p["flags"]:
         print("  ! " + f)
+    print(f"  (degrees carry an extra +-{DEG_SCALE_REL_ERR:.0%} scale uncertainty; the unit corrections do not)")
 
 
 # ----------------------------------------------------------------------------- batch
