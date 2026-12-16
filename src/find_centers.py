@@ -223,23 +223,66 @@ def annotate(img, name, disk_c, disk_r, pole, theta, rho, inl, text, out):
 
 # ----------------------------------------------------------------------------- main
 def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--enhanced", action="store_true",
+                    help="detect bands on kikuchi/enhanced/*.png (from src/enhance.py); disk and "
+                         "HAADF shadow are still measured on the raw kikuchi/full image")
+    ap.add_argument("--cnn", action="store_true",
+                    help="use CNN predictions from src/haadf_restore.py predict: HAADF-in pole from the "
+                         "CNN, all annotations drawn on the CNN-restored pattern (implies --enhanced)")
+    ap.add_argument("--cnn-max-unc", type=float, default=15.0,
+                    help="fall back to the symmetry method if the CNN pole uncertainty exceeds this (px)")
+    args = ap.parse_args()
+    if args.cnn:
+        args.enhanced = True
+    tag = "_cnn" if args.cnn else ("_enhanced" if args.enhanced else "")
+    cnn = {}
+    if args.cnn:
+        import json
+        cnn = json.loads((PROC / "haadf_restore" / "predictions.json").read_text())
+
     rows = []
     for split in SPLITS:
         for p in sorted((PROC / split / "kikuchi" / "full").glob("*.png")):
-            img = np.asarray(Image.open(p).convert("L"), float)
-            disk_c, disk_r = find_disk(img)
-            rs = shadow_radius(img, disk_c, disk_r)
+            raw = np.asarray(Image.open(p).convert("L"), float)
+            disk_c, disk_r = find_disk(raw)
+            rs = shadow_radius(raw, disk_c, disk_r)
+            img = raw
+            if args.enhanced:
+                ep = PROC / split / "kikuchi" / "enhanced" / p.name
+                if not ep.exists():
+                    print(f"[skip] no enhanced image for {p.name} (run src/enhance.py)")
+                    continue
+                img = np.asarray(Image.open(ep).convert("L"), float)
+            pred = cnn.get(f"{split}/{p.stem}")
+            show = img
+            cnn_unc = None
+            if pred is not None:
+                show = np.asarray(Image.open(pred["restored"]).convert("L"), float)
+                cnn_unc = pred["unc"]
             if rs is None:                                   # HAADF out: band-line method
                 pole, sigma, theta, rho, inl = find_pole(img, disk_c, disk_r)
                 method = "lines"
+            elif pred is not None and pred["unc"] <= args.cnn_max_unc:   # HAADF in: CNN pole
+                cnn_pole = np.array(pred["pole"])
+                sym_pole, _ = symmetry_pole(img, disk_c, disk_r, rs)
+                _, _, theta, rho, _ = find_pole(show, disk_c, disk_r)     # lines for display only
+                inl = np.zeros(len(theta), bool)
+                # CV: symmetry is more precise when the pole is inside the visible ring (0.8-2.3 px),
+                # CNN when it is outside (12 vs 52 px). Use symmetry when both agree.
+                if np.linalg.norm(sym_pole - cnn_pole) < 10:
+                    pole, sigma, method = sym_pole, 3.0, "symmetry (HAADF in, confirmed by cnn)"
+                else:
+                    pole, sigma, method = cnn_pole, max(pred["unc"], 12.0), "cnn (HAADF in)"
             else:                                            # HAADF in: symmetry method
                 pole, score = symmetry_pole(img, disk_c, disk_r, rs)
                 theta, rho, inl = np.array([]), np.array([]), np.zeros(0, bool)
                 # pole further out than the visible ring cannot be trusted
                 sigma = 5.0 if np.linalg.norm(pole - disk_c) < rs else 30.0
-                method = f"symmetry (HAADF in, ring r<{rs})"
-            rows.append(dict(split=split, name=p.stem, path=p, img=img,
-                             disk=disk_c, r=disk_r, pole=pole, sigma=sigma,
+                method = f"symmetry (HAADF in, ring r<{rs})" + (" [cnn unc too high]" if pred else "")
+            rows.append(dict(split=split, name=p.stem, path=p, img=show,
+                             disk=disk_c, r=disk_r, pole=pole, sigma=sigma, cnn_unc=cnn_unc,
                              theta=theta, rho=rho, inl=inl, method=method, haadf=rs is not None,
                              tilt=parse_tilt(p.stem) if split == "known" else None))
 
@@ -264,13 +307,13 @@ def main():
         v = Ainv[:, k]
         print(f"  +1 {ax_name} moves pole by ({v[0]:+.2f}, {v[1]:+.2f}) px (x right, y down)")
 
-    out_csv = PROC / "tilt_results.csv"
+    out_csv = PROC / f"tilt_results{tag}.csv"
     with open(out_csv, "w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["split", "name", "disk_x", "disk_y", "pole_x", "pole_y", "dx", "dy",
                      "n_lines", "pole_sigma_px", "alpha_true", "beta_true",
                      "alpha_est", "beta_est", "d_alpha", "d_beta", "d_alpha_unc", "d_beta_unc",
-                     "calibration", "method"])
+                     "calibration", "method", "pole_cnn_unc_px"])
         for r in rows:
             d = r["pole"] - r["disk"]
             est = A @ d + b                     # estimated current stage tilt
@@ -279,19 +322,28 @@ def main():
             loc = np.abs(A) @ np.array([r["sigma"], r["sigma"]])
             unc = np.sqrt(rms ** 2 + loc ** 2)
             ta, tb = r["tilt"] if r["tilt"] else (np.nan, np.nan)
+            cu = r.get("cnn_unc")
             wr.writerow([r["split"], r["name"], *np.round(r["disk"], 1), *np.round(r["pole"], 1),
                          *np.round(d, 1), int(r["inl"].sum()), round(float(r["sigma"]), 2),
                          ta, tb, *np.round(est, 1), *np.round(corr, 1), *np.round(unc, 1),
-                         r.get("cal", "not used"), r["method"]])
+                         r.get("cal", "not used"), r["method"],
+                         round(float(cu), 2) if cu is not None else ""])
 
+            if not r["haadf"]:
+                conf = f"lines {r['inl'].sum()}\n"
+            elif r["method"].startswith("cnn"):
+                conf = f"HAADF in: CNN ±{r['sigma']:.0f}px\n"
+            elif "confirmed" in r["method"]:
+                conf = "HAADF in: sym+CNN agree\n"
+            else:
+                conf = "HAADF in: LOW CONF\n"
             text = (f"disk  ({r['disk'][0]:.0f},{r['disk'][1]:.0f})\n"
-                    f"pole  ({r['pole'][0]:.0f},{r['pole'][1]:.0f})  "
-                    + (f"lines {r['inl'].sum()}\n" if not r["haadf"] else "HAADF in: LOW CONF\n"))
+                    f"pole  ({r['pole'][0]:.0f},{r['pole'][1]:.0f})  " + conf)
             if r["tilt"]:
                 text += f"true  a={ta:+.0f} b={tb:+.0f}\n"
             text += (f"est   a={est[0]:+.0f} b={est[1]:+.0f}\n"
                      f"TILT  da={corr[0]:+.0f}±{unc[0]:.0f}  db={corr[1]:+.0f}±{unc[1]:.0f}")
-            out_dir = PROC / r["split"] / "kikuchi" / "annotated"
+            out_dir = PROC / r["split"] / "kikuchi" / f"annotated{tag}"
             out_dir.mkdir(parents=True, exist_ok=True)
             annotate(r["img"], r["name"], r["disk"], r["r"], r["pole"], r["theta"],
                      r["rho"], r["inl"], text, out_dir / f"{r['name']}.png")

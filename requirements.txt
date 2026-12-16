@@ -2,3 +2,14 @@ hyperspy[all]>=2.5
 rosettasciio>=0.15
 h5py
 sparse
+numpy
+scipy
+scikit-image
+matplotlib
+pillow
+opencv-python-headless
+
+# Only for the HAADF-in network (python -m src.pipeline --detector cnn); it also needs data/processed/haadf_restore/model.pt
+# (about 100 MB, on origin/dev-jayden, not in main):
+# torch
+# segmentation-models-pytorch

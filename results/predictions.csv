@@ -1,0 +1,20 @@
+name,split,method,pole_dist_px,corr_alpha_units,corr_beta_units,corr_alpha_deg,corr_beta_deg,sigma_alpha_units,sigma_beta_units,label_alpha,label_beta,pred_alpha,pred_beta,flags
+22.42.59 FluCam -308 +288,known,"symmetry (HAADF in, confirmed by cnn)",5.8,23.4,0.1,0.265,0.007,26.5,7.1,-308.0,288.0,-306.5,286.9,HAADF-in: pole from precomputed CNN/symmetry result; held out (own label not used)
+22.44.39 FluCam -308 +288 no HAADF,known,lines,7.7,30.8,0.8,0.349,0.038,23.5,6.5,-308.0,288.0,-314.7,286.1,held out (own label not used)
+22.51.30 FluCam -185 +288 no HAADF,known,lines,19.2,-75.6,-3.0,-0.857,-0.144,22.4,6.5,-185.0,288.0,-210.5,290.5,held out (own label not used)
+22.53.32 FluCam -077 +288 no haadf,known,lines,54.5,-219.7,-0.4,-2.494,-0.021,28.0,6.6,-77.0,288.0,-61.6,287.5,held out (own label not used)
+23.02.05 FluCam -077 +288,known,cnn (HAADF in),54.1,-218.0,-0.5,-2.474,-0.025,53.5,12.5,-77.0,288.0,-63.6,287.6,HAADF-in: pole from precomputed CNN/symmetry result; held out (own label not used)
+23.06.07 FluCam -387 +288 no haadf,known,lines,27.0,108.2,1.3,1.228,0.063,24.7,6.5,-387.0,288.0,-391.9,285.6,held out (own label not used)
+23.14.35 FluCam-526 +288 no haadf,known,lines,66.6,268.1,-1.0,3.042,-0.046,28.8,6.6,-526.0,288.0,-553.2,288.1,held out (own label not used)
+23.15.26 FluCam -791 +288 no haadf,known,lines,120.8,477.2,0.9,5.415,0.045,45.4,8.7,-791.0,288.0,-759.4,286.1,far pole (121 px); held out (own label not used)
+23.17.45 FluCam -791 +302 no haadf,known,lines,127.6,500.9,-23.5,5.684,-1.134,48.4,9.9,-791.0,302.0,-784.8,311.0,far pole (128 px); held out (own label not used)
+23.18.35 FluCam -791 329 no haadf,known,lines,133.5,519.7,-29.6,5.898,-1.431,49.2,10.0,-791.0,329.0,-802.5,317.3,far pole (134 px); held out (own label not used)
+23.20.19 FluCam -518 +329 no haadf,known,lines,76.6,232.2,-50.3,2.634,-2.431,28.6,14.3,-518.0,329.0,-515.3,337.4,extrapolating beta 8 units beyond calibrated range; held out (own label not used)
+23.21.37 FluCam -082 +329 no haadf,known,lines,68.7,-212.6,-41.3,-2.412,-1.994,27.8,12.7,-82.0,329.0,-69.1,328.4,held out (own label not used)
+23.23.08 FluCam 075 +214 no haadf,known,lines,56.8,-214.9,17.7,-2.439,0.853,27.4,7.7,75.0,214.0,-68.4,269.5,extrapolating beta 19 units beyond calibrated range; not in the calibration set
+23.24.20 FluCam +134 +202 no haadf,known,lines,72.6,-217.7,45.5,-2.471,2.196,27.5,13.0,134.0,202.0,-65.6,241.7,extrapolating beta 46 units beyond calibrated range; not in the calibration set
+23.25.00 FluCam -162 +202 no haadf,known,lines,61.3,108.9,51.8,1.235,2.503,24.2,14.4,-162.0,202.0,-392.1,235.3,extrapolating beta 53 units beyond calibrated range; not in the calibration set
+23.29.09 FluCam -267 +183,known,"symmetry (HAADF in, confirmed by cnn)",0.1,0.5,0.1,0.005,0.004,25.9,6.9,-267.0,183.0,-283.8,287.1,HAADF-in: pole from precomputed CNN/symmetry result; not in the calibration set
+23.30.01 FluCam -267 +183 no haadf,known,lines,2.8,4.7,2.4,0.053,0.115,22.9,6.3,-267.0,183.0,-288.0,284.8,not in the calibration set
+23.32.22 FluCam UNKNOWN,unknown,"symmetry (HAADF in, ring r<51) [cnn unc too high]",13.5,28.2,-10.9,0.32,-0.526,26.0,7.4,nan,nan,-311.5,298.1,NOT USABLE: HAADF-in pole too uncertain
+23.33.54 FluCam UNKNOWN,unknown,lines,124.6,-408.5,-67.6,-4.636,-3.264,43.3,18.8,nan,nan,125.2,354.7,far pole (125 px); note: alpha 202 units beyond calibrated range (tested to ~250 units; adds ~0.2-0.3 deg); extrapolating beta 26 units beyond calibrated range
