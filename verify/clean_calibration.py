@@ -119,6 +119,28 @@ def main():
           f"beta unit {np.percentile(ubs, 16):.4f}-{np.percentile(ubs, 84):.4f} deg   "
           f"(physical scale itself is good to ~4%)")
 
+    angs = []
+    rng2 = np.random.default_rng(1)
+    for _ in range(500):
+        i = rng2.integers(0, len(T), len(T))
+        if len(set(T[i, 0])) < 3:
+            continue
+        aa, _, _ = fit_free(T[i], D[i])
+        angs.append(math.degrees(math.atan2(aa[1], aa[0])) % 180)
+    a_ang = math.degrees(math.atan2(a[1], a[0])) % 180
+    lo_a, hi_a = np.percentile(angs, [16, 84])
+    print(f"\nALPHA-AXIS DIRECTION in the image (a line, so angle mod 180; image x right, y down): "
+          f"{a_ang:.1f} deg (68% {lo_a:.1f}-{hi_a:.1f})")
+    cands = [("metadata 'STEM rotation correction' 103.5", 103.5),
+             ("Emily's fit: 14.5 deg from image -y (one sign)", (-90 + 14.5) % 180),
+             ("Emily's fit: 14.5 deg from image -y (other sign)", (-90 - 14.5) % 180),
+             ("metadata 'STEM rotation' -8", -8 % 180)]
+    for lab, v in cands:
+        dd = (v - a_ang + 90) % 180 - 90
+        print(f"   {lab:52s} {v:6.1f}   differs by {dd:+5.1f} deg   " + ("inside 68% range" if lo_a <= v <= hi_a else ""))
+    print("   caution: with several candidates and +-3 deg tolerance, a chance match is ~1 in 4; a match to the one candidate "
+          "chosen in advance (103.5) is more telling than a hit among many.")
+
     ua, ub = units_deg(a, b, px_per_deg)
     _, et = loo(T, D, fit_perp)
     sa, sb = np.sqrt((et ** 2).mean(0))

@@ -16,6 +16,9 @@ asked three things:
 - `andy` = `main` + merge of `origin/dev-emily` + from `origin/dev-jayden` only the CNN outputs
   (`tilt_results_cnn.csv`, `annotated_cnn/`, `restored/`, `haadf_restore/predictions.json`). No model code, no weights.
 - New files: `verify/check_scales.py`, `verify/pole_uncertainty.py`, `verify/clean_calibration.py`, this note.
+- `src/predict_tilt.py` (new): detector output (disk + pole per image) -> α/β correction with uncertainty and flags. `python -m src.predict_tilt --name 23.33.54`
+  or `--all`. `--calibration clean|all|emily`; `emily` calls your `calibrate_from_csv` and reads her matrix as label/100 on both axes. It does not run the detector;
+  it reads Jayden's CSV. Pole noise is modelled as 4 px (7 px if >= 100 px from the disk), from our bootstrap.
 - Your `src/tilt_calibration.py` is untouched. `src/calibrate_kikuchi.py` (referenced by the README and
   `tests/test_calibrate_kikuchi.py`) is not on any branch we can see; the test fails on import until it is pushed.
 
@@ -74,6 +77,19 @@ fits. The other three low-β images (202, 202, 214) do not fit a constant offset
 - Preliminary correction for `23.33.54` (calibration in item 5): **d_alpha -4.1 deg, d_beta -2.9 deg**, formal +-0.3-0.4 deg, but α is 202 units outside the calibrated
   range. Indicative only.
 
+**9. The three calibrations agree on α but not on β for the unknown `23.33.54`** [solid; this is the main open risk]
+
+| calibration | d_alpha (label units) | d_beta (label units) |
+|---|---|---|
+| clean (β >= 288, 12 images) | -409 | -68 |
+| all 17 known images | -439 | -216 |
+| yours (`calibrate_from_csv`, inlier rows) | -454 | -126 |
+
+α agrees within ~45 units (~0.45 deg). β differs by a factor of 2-3 because the fitted β sensitivity depends on whether the β < 288 images are included
+(clean: 1.06 px/unit). Until the low-β labels are understood, quote the β correction with that spread. (Her "degrees" for β are label/100, not physical degrees, if the β unit is ~0.043 deg.)
+Held-out accuracy from `--all`: clean fit +-0.17/0.22 deg on the images it was fitted on (but 1.5/3.2 deg RMS on the five it set aside); all-images leave-one-out +-0.66/0.95 deg;
+yours in-sample +-0.72/0.18 deg.
+
 ## Claims we made earlier and withdrew
 - "The two unknowns are the same tilt": the metric we used did not discriminate.
 - "The CNN's 70 px uncertainty shows Hough is overconfident": the CNN is trained to copy Hough.
@@ -82,7 +98,11 @@ fits. The other three low-β images (202, 202, 214) do not fit a constant offset
 
 ## Questions for you
 1. Is the β unit really ~0.04 deg, and why? Does your `fit_beta_scale` reproduce ~1.06 px/unit on the β >= 288 images?
-2. Axis angle: we measure the α direction 11.5 deg from image -y; you fitted -14.5 deg; `103.5 - 90 = 13.5`. Is the STEM rotation correction the right metadata, and what is the sign convention?
+2. Axis angle. We measure the α axis as a line at **100.4 deg** in image coordinates (x right, y down; 68% bootstrap 99.2-101.6). The metadata
+   "STEM rotation correction" is 103.5 deg, which is +3.1 deg from ours (about 2.5x our error bar, so suggestive but not confirmed; 3 deg of axis error is only
+   ~6 px at 120 px from the disk). Your fit (-14.5 deg from image -y) corresponds to 104.5 deg with one sign convention, 4.1 deg from ours. The plain "STEM rotation" of
+   -8 deg is 72 deg off, as you found. Is the correction angle the right metadata, and what is the sign convention? (`verify/clean_calibration.py` prints this comparison;
+   caution: with several candidates a chance match is ~1 in 4.)
 3. Is the 24.46 mrad semi-angle the right value for the FluCam disk? (The α agreement suggests yes.)
 4. Can you push `src/calibrate_kikuchi.py`?
 5. Any idea why the β < 288 images move off-axis (hysteresis? a reset of the holder)?
