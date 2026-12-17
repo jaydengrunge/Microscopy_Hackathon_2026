@@ -31,7 +31,7 @@ Files derived from it (`processed/`, `tables/`, and the trained network in `proc
 | `*/kikuchi/annotated_cnn/`, `restored/` | Same, using the UNet++ restored pattern (**the detected-bands figures**) | `src/haadf_restore.py predict`, `src/find_centers.py --cnn` |
 | `known/kikuchi/annotated_disks/` | Disk-edge overlays and `disk_measurements.csv` (circle fits, kept as a fallback) | earlier calibration work |
 | `*/haadf/` | 8-bit views of the HAADF images | notebook |
-| `haadf_restore/` | `model.pt` (**the network used for HAADF-in images**), `predictions.json`, leave-one-pair-out validation (`cv_results.json`, `cv_log.txt`; `cv_*.pt` are the validation-fold models, not used for inference) | `src/haadf_restore.py` |
+| `haadf_restore/` | `model.pt` (**the network used for HAADF-in images**), `predictions.json`, leave-one-pair-out validation (`cv_results.json`, `cv_log.txt`; `cv_23.02.05.pt` is used by `results/figures/make_figures_haadf.py` (a model that never saw that image); `cv_22.42.59.pt` and `cv_23.29.09.pt` are the other validation-fold models and nothing else reads them) | `src/haadf_restore.py` |
 | `hand_annotated_haadf_in/` | The 3 hand annotations used to train the segmenter | by hand |
 
 ## tables/

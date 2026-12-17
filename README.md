@@ -54,7 +54,7 @@ python -m src.make_report                  # predictions.csv and figures in resu
 python -m src.verify.leak_test             # one of the checks in src/verify/
 ```
 
-Filenames contain the stage tilts **α then β** (e.g. `FluCam -308 +288`); the unit/scaling of these numbers is still to be confirmed. Files labelled `UNKNOWN` are for validating the tilt-estimation algorithm.
+Filenames contain the stage tilts **α then β** (e.g. `FluCam -308 +288`); the stage displays 0.01° per unit on both axes (confirmed by the stage readout stored in the HAADF TIF metadata). The α scale agrees with the physics, but β moves the diffraction pattern about 4.3× more than its readout suggests; see `WRITEUP.md` (limitations) for how we handle that. Files labelled `UNKNOWN` are for validating the tilt-estimation algorithm.
 
 ## License
 Our code and figures are released under the [MIT License](LICENSE). The data in `data/raw/`, and files derived from it, come from the "Kikuchi patterns" dataset by Rosa E. Díaz and Roy D. Peña (Purdue University), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): please credit the authors and cite <https://doi.org/10.5281/zenodo.25202751>. See `data/README.md`.
