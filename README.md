@@ -27,19 +27,34 @@ Before taking a high-resolution STEM image of a single crystal, the operator til
 
 ## Repository layout
 ```
-data/
-  new_data/
-    kikuchi/          raw .emi/.ser: FluCam Kikuchi patterns + Scanning Acquire (HAADF), known tilts
-    Unknown/          raw validation files with unknown tilts
-    TIF Files Known/  TIF exports of the known images
-  processed/<known|unknown>/
-    kikuchi/cropped/  contrast-enhanced Kikuchi patterns, cropped around the beam
-    kikuchi/full/     contrast-enhanced Kikuchi patterns, full 512×512 frame
-    haadf/            contrast-enhanced STEM HAADF images
-  orginal_data/       superseded first dataset
+data/                 see data/README.md for a full index
+  raw/                the dataset as received: known/, unknown/, tif_exports/, removed_duplicates/
+  processed/          images and the trained network derived from raw/ (regenerable)
+  tables/             every CSV the code reads or writes (tilt_results_cnn.csv is the detector output)
 src/
-  load_data.py          loaders for .emd and TIA .emi/.ser files
-  visualize_data.ipynb  load, view, and export images
+  pipeline.py           raw image -> detector -> tilt correction (single entry point)
+  predict_tilt.py       pole offset -> alpha/beta correction with uncertainty and flags
+  make_report.py        predictions CSV and the two headline figures
+  find_centers.py, enhance.py, haadf_restore.py, unetpp_annotate.py   detectors (Hough, UNet++)
+  tilt_calibration.py, measure_disk_radius.py                         calibration and disk radius
+  load_data.py, visualize_data.ipynb                                  loaders, view and export images
+  verify/               checks and figure scripts (run as: python -m src.verify.<name>)
+results/                headline figures and predictions.csv; exploratory/ holds earlier calibration analysis
+requirements/           base.txt (core) and cnn.txt (adds torch for the UNet++ networks)
+WRITEUP.md              method, results and limitations
+```
+
+## Quickstart
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt            # add: pip install -r requirements/cnn.txt   for the UNet++ HAADF-in detector
+python -m src.pipeline --image "data/raw/unknown/23.33.54 FluCam UNKNOWN.emi"
+python -m src.pipeline --all               # every FluCam image; add --detector cnn for the network
+python -m src.make_report                  # predictions.csv and figures in results/
+python -m src.verify.leak_test             # one of the checks in src/verify/
 ```
 
 Filenames contain the stage tilts **α then β** (e.g. `FluCam -308 +288`); the unit/scaling of these numbers is still to be confirmed. Files labelled `UNKNOWN` are for validating the tilt-estimation algorithm.
+
+## License
+Our code and figures are released under the [MIT License](LICENSE). The data in `data/raw/`, and files derived from it, come from the "Kikuchi patterns" dataset by Rosa E. Díaz and Roy D. Peña (Purdue University), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): please credit the authors and cite <https://doi.org/10.5281/zenodo.25202751>. See `data/README.md`.

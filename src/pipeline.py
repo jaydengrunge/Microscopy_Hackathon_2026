@@ -1,6 +1,6 @@
 """Raw Kikuchi image -> detector -> tilt correction, in one call.
 
-    python -m src.pipeline --image "data/new_data/Unknown/23.33.54 FluCam UNKNOWN.emi"
+    python -m src.pipeline --image "data/raw/unknown/23.33.54 FluCam UNKNOWN.emi"
     python -m src.pipeline --all                              # every FluCam image; checks poles against Jayden's CSV
     python -m src.pipeline --all --detector cnn               # adds the HAADF-in restorer (torch + weights needed)
 
@@ -12,8 +12,8 @@ Steps (the decision rules are copied from src/find_centers.py so the results can
                      (--detector hough has no CNN, so HAADF-in images are reported as not usable)
   5  correction      src/predict_tilt.py (calibration fitted on the known images in tilt_results_cnn.csv)
 
---detector cnn needs: pip install torch segmentation-models-pytorch, and the weights, which are not staged by default:
-    git restore --source=origin/dev-jayden --worktree -- data/processed/haadf_restore/model.pt
+--detector cnn needs: pip install -r requirements/cnn.txt (torch, segmentation-models-pytorch). The weights are in the repo:
+    data/processed/haadf_restore/model.pt
 """
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ def detect(full8, name, split="unknown", cnn_model=None, device="cpu", cnn_max_u
 
 def discover():
     out = []
-    for split, pat in (("known", "data/new_data/kikuchi/*FluCam*.emi"), ("unknown", "data/new_data/Unknown/*FluCam*.emi")):
+    for split, pat in (("known", "data/raw/known/*FluCam*.emi"), ("unknown", "data/raw/unknown/*FluCam*.emi")):
         for p in sorted(ROOT.glob(pat)):
             if "FluCam 00" not in p.name and "Scanning" not in p.name:
                 out.append((split, p))
@@ -93,7 +93,7 @@ def load_cnn():
     import torch
     from haadf_restore import CKPT, load_model
     if not Path(CKPT).exists():
-        sys.exit(f"CNN weights not found: {CKPT}\n  git restore --source=origin/dev-jayden --worktree -- data/processed/haadf_restore/model.pt")
+        sys.exit(f"CNN weights not found: {CKPT}\n  they ship with the repo (data/processed/haadf_restore/model.pt); check that you have pulled main")
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     return load_model(dev), dev
 

@@ -5,7 +5,7 @@
     python -m src.predict_tilt --all --calibration all|emily        # other calibrations
     python -m src.predict_tilt --all --out results.csv              # also write a table
 
-The detector stage is whatever produced --poles (default: data/processed/tilt_results_cnn.csv). To use another
+The detector stage is whatever produced --poles (default: data/tables/tilt_results_cnn.csv). To use another
 detector, write a CSV with the same columns (name, split, disk_x, disk_y, pole_x, pole_y, dx, dy, method,
 pole_sigma_px, pole_cnn_unc_px, and alpha_true/beta_true for known images).
 
@@ -17,7 +17,7 @@ label-unit correction is what to dial and the beta degrees are an inference.
 
 Calibrations:
   clean   (default) perpendicular-axes fit on known images with beta >= 288; the lower-beta labels disagree with how
-          the pattern moves (probably stage drift or hysteresis; see WRITEUP.md and verify/clean_performance.py)
+          the pattern moves (probably stage drift or hysteresis; see WRITEUP.md and src/verify/clean_performance.py)
   all     same fit on every known image
   emily   src/tilt_calibration.py (calibrate_from_csv); uses her convention that one label unit is 0.01 deg
 """
@@ -37,19 +37,19 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-DEFAULT_POLES = ROOT / "data/processed/tilt_results_cnn.csv"
+DEFAULT_POLES = ROOT / "data/tables/tilt_results_cnn.csv"
 DISKS = ROOT / "data/processed/known/kikuchi/annotated_disks/disk_measurements.csv"
-DISK_RADIUS_CSV = ROOT / "dev_evangeline/disk_radius.csv"
+DISK_RADIUS_CSV = ROOT / "data/tables/disk_radius.csv"
 CONV_MRAD = 24.46
 DEG_SCALE_REL_ERR = 0.12      # degree values are uncertain by this much: disk radius 30.8 px (core edge) vs 34.7 px (shoulder)
 CLEAN_BETA_MIN = 288
 FAR_PX = 100
-POLE_SIGMA_NEAR, POLE_SIGMA_FAR = 4.0, 7.0     # px; bootstrap of the Hough lines (verify/pole_uncertainty.py)
+POLE_SIGMA_NEAR, POLE_SIGMA_FAR = 4.0, 7.0     # px; bootstrap of the Hough lines (src/verify/pole_uncertainty.py)
 MIN_HAADF_IN_SIGMA = 5.0
-# slope error that grows with distance from the aligned position (verify/old_data_check.py): alpha 7% between sessions
+# slope error that grows with distance from the aligned position (src/verify/earlier_session_check.py): alpha 7% between sessions
 # (0.267 vs 0.249 px/unit); beta slope differs between tilt windows (~0.6 vs 1.06 px/unit), 25% assumed within a nearby window
 SLOPE_REL_ERR = np.array([0.07, 0.25])
-ALPHA_TESTED_UNITS = 250                      # alpha extrapolation tested to this distance (verify/extrapolation_tests.py)
+ALPHA_TESTED_UNITS = 250                      # alpha extrapolation tested to this distance (src/verify/extrapolation_tests.py)
 
 
 # ----------------------------------------------------------------------------- input

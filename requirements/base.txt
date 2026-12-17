@@ -1,0 +1,12 @@
+# Core: data loading, Hough detector, tilt calibration, checks and figures.
+# Enough to run `python -m src.pipeline` on HAADF-out images, `src.predict_tilt`, `src.make_report` and everything in src/verify.
+hyperspy[all]>=2.5
+rosettasciio>=0.15
+h5py
+sparse
+numpy
+scipy
+scikit-image
+matplotlib
+pillow
+opencv-python-headless

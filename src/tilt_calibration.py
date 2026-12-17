@@ -941,8 +941,8 @@ def _write_enriched_csv(rows: list[dict], path: Path) -> None:
 
 
 def run_calibration_pipeline(
-    csv_path: Path | str = "data/processed/tilt_results.csv",
-    output_csv_path: Path | str = "data/processed/tilt_calibrated.csv",
+    csv_path: Path | str = "data/tables/tilt_results.csv",
+    output_csv_path: Path | str = "data/tables/tilt_calibrated.csv",
     **kwargs,
 ) -> tuple[CalibrationMatrix, list[dict]]:
     """
