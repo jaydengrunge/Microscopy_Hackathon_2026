@@ -205,16 +205,16 @@ def annotate(img, name, disk_c, disk_r, pole, theta, rho, inl, text, out):
         else:
             ax.axvline(r / np.cos(t), lw=0.6, alpha=0.6, color="tab:cyan")
     ax.add_patch(plt.Circle(disk_c, disk_r, fill=False, color="lime", lw=1))
-    ax.plot(*disk_c, "+", color="lime", ms=14, mew=2, label="disk centre")
+    ax.plot(*disk_c, "+", color="lime", ms=14, mew=2, label="disk center")
     ax.plot(*pole, "x", color="red", ms=14, mew=2.5, label="band convergence (pole)")
     ax.annotate("", xy=pole, xytext=disk_c,
                 arrowprops=dict(arrowstyle="->", color="yellow", lw=1.5))
     ax.set_xlim(0, w)
     ax.set_ylim(h, 0)
     ax.set_title(name, fontsize=9)
-    ax.text(0.01, 0.01, text, transform=ax.transAxes, color="white", fontsize=8,
-            va="bottom", family="monospace",
-            bbox=dict(facecolor="black", alpha=0.6, lw=0))
+    # ax.text(0.01, 0.01, text, transform=ax.transAxes, color="white", fontsize=8,
+            # va="bottom", family="monospace",
+            # bbox=dict(facecolor="black", alpha=0.6, lw=0))
     ax.legend(loc="upper right", fontsize=7)
     ax.axis("off")
     fig.tight_layout()
