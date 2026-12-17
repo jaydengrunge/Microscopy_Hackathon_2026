@@ -1,0 +1,6 @@
+# Extra packages for the UNet++ models (src/haadf_restore.py, src/unetpp_annotate.py) and `python -m src.pipeline --detector cnn`.
+# Install on top of the core set:   pip install -r requirements/cnn.txt
+# The trained weights ship with the repo: data/processed/haadf_restore/model.pt
+-r base.txt
+torch
+segmentation-models-pytorch

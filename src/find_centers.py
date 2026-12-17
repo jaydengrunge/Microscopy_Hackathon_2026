@@ -14,7 +14,7 @@ Pipeline (per image, using data/processed/<split>/kikuchi/full/*.png):
 
 Outputs:
   data/processed/<split>/kikuchi/annotated/*.png   labelled images
-  data/processed/tilt_results.csv                  per-image numbers
+  data/tables/tilt_results.csv                     per-image numbers
 Tilt values are in the same units as the filenames (to be confirmed, likely 0.1 deg).
 """
 from __future__ import annotations
@@ -35,6 +35,7 @@ from skimage.transform import hough_line, hough_line_peaks
 
 ROOT = Path(__file__).resolve().parents[1]
 PROC = ROOT / "data" / "processed"
+TABLES = ROOT / "data" / "tables"
 SPLITS = ("known", "unknown")
 
 
@@ -307,7 +308,7 @@ def main():
         v = Ainv[:, k]
         print(f"  +1 {ax_name} moves pole by ({v[0]:+.2f}, {v[1]:+.2f}) px (x right, y down)")
 
-    out_csv = PROC / f"tilt_results{tag}.csv"
+    out_csv = TABLES / f"tilt_results{tag}.csv"
     with open(out_csv, "w", newline="") as f:
         wr = csv.writer(f)
         wr.writerow(["split", "name", "disk_x", "disk_y", "pole_x", "pole_y", "dx", "dy",

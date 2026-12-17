@@ -7,3 +7,6 @@ venv/
 .ipynb_checkpoints/
 .env
 
+
+# Claude Code local files (settings, scratch dirs): personal, never commit
+.claude/

@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import hyperspy.api as hs
 
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "raw" / "known"
 
 
 def load_flucam_emi(path) -> "hs.signals.Signal2D":

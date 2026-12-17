@@ -9,11 +9,13 @@ raw image -> disk + HAADF check -> contrast enhancement -> pole (band convergenc
 ```
 Run it with `python -m src.pipeline --image <file.emi>` (single entry point); `--all` runs every image.
 
+**Where things are.** `data/` (indexed in `data/README.md`): `raw/` the dataset, `processed/` derived images and the trained network, `tables/` every CSV. `src/`: the pipeline and detectors, with the checks in `src/verify/`. `results/`: the figures and `predictions.csv` quoted below; `results/exploratory/` holds Emily's earlier calibration analysis. `requirements/`: `base.txt`, plus `cnn.txt` for the UNet++ networks.
+
 ## 2. Method
 - **Disk and HAADF state.** The bright central disk is found per image; the HAADF detector blocks the outer pattern in some images, which changes the method.
 - **Pole, HAADF out (14 known, 1 unknown).** Hough lines on a flat-field-enhanced image, intersected by a robust least-squares fit. Resampling the lines moves the pole 3-7 px.
 - **Pole, HAADF in (3 known, 1 unknown).** A UNet++ (resnet34) trained to reproduce the HAADF-out pole from the visible ring, combined with a symmetry method; confirmed against held-out pairs (leave-one-pair-out error 7.0, 11.8, 1.5 px). **[TODO Jayden: confirm and describe]**
-- **Pixel to angle.** The disk radius corresponds to the 24.46 mrad convergence semi-angle (from the TIF metadata), using Evangeline's per-image core-edge radius (30.8 px median over 17 images, 9 of them good to under 1 px; `dev_evangeline/disk_radius.csv`), giving 0.794 mrad per pixel (22.0 px per degree). Emily's circle fits (34.7 px) lock onto the diffuse shoulder. Degrees carry a +-12% scale uncertainty from this choice; the stage-unit corrections do not. Checked three other ways (section 4).
+- **Pixel to angle.** The disk radius corresponds to the 24.46 mrad convergence semi-angle (from the TIF metadata), using Evangeline's per-image core-edge radius (30.8 px median over 17 images, 9 of them good to under 1 px; `data/tables/disk_radius.csv`), giving 0.794 mrad per pixel (22.0 px per degree). Emily's circle fits (34.7 px) lock onto the diffuse shoulder. Degrees carry a +-12% scale uncertainty from this choice; the stage-unit corrections do not. Checked three other ways (section 4).
 - **Pole offset to tilt.** A linear map with perpendicular alpha and beta axes, fitted on the known images; correction = aligned position minus implied current tilt, reported in stage-readout units (what an operator dials) and in inferred degrees.
 
 ## 3. Results
@@ -27,7 +29,7 @@ Figures: `results/predicted_vs_known.png`, `results/tilt_map.png`; table: `resul
 
 Degrees assume the 30.8 px radius and carry an extra +-12% scale uncertainty; beta degrees are inferred true tilt (section 5, point 1).
 
-**Headline: the 12 consistent images** (all acquired 22:42-23:21; the five set aside are discussed in section 5). Each is predicted by a calibration fitted without it. After applying our correction the median remaining tilt error is **0.24 deg** and the worst **0.58 deg**; 92% are within 0.5 deg. A held-out pole is predicted from its tilt to 5.3 px median. Poles under 100 px from the disk do best (0.17 / 0.15 deg alpha / beta, n=9); poles beyond 100 px are slightly worse (0.22 / 0.42 deg, n=3). Extrapolating alpha 100-250 units past the training range costs 0.24-0.38 deg; extrapolating beta past the three observed values is the weak spot (about 1.2 deg). (`verify/clean_performance.py`)
+**Headline: the 12 consistent images** (all acquired 22:42-23:21; the five set aside are discussed in section 5). Each is predicted by a calibration fitted without it. After applying our correction the median remaining tilt error is **0.24 deg** and the worst **0.58 deg**; 92% are within 0.5 deg. A held-out pole is predicted from its tilt to 5.3 px median. Poles under 100 px from the disk do best (0.17 / 0.15 deg alpha / beta, n=9); poles beyond 100 px are slightly worse (0.22 / 0.42 deg, n=3). Extrapolating alpha 100-250 units past the training range costs 0.24-0.38 deg; extrapolating beta past the three observed values is the weak spot (about 1.2 deg). (`python -m src.verify.clean_performance`)
 
 **Unknown `23.33.54`:** lower alpha by **409 +- 43 units (-4.6 +- 0.5 deg)** and beta by **68 +- 19 units (about -3.3 +- 0.9 deg inferred true tilt)**, each with a further +-12% from the degree scale. Its pole is 125 px from the disk centre.
 Across four independent calibrations (ours, Emily's, all-images, Evangeline's blind-validated pipeline) alpha ranges from -274 to -454 units and beta from -68 to -216 units, so quote alpha as about -409 units (range -274 to -454). Evangeline's is lowest, probably because the odd images at alpha +75 and +134 sit in her training set (unconfirmed).
@@ -38,10 +40,10 @@ Headline calibration and conventions confirmed by Emily.
 
 ## 4. How we checked it
 - **Four pixel-to-angle scales** (`results/scale_agreement.png`): disk radius (0.794 mrad/px), alpha slope (0.706, 11% apart) and band widths (coarse) agree; the beta slope (0.164) does not.
-- **Independent session** (`results/two_sessions.png`, `data/old_data`): alpha reproduces (0.267 vs 0.249 px/unit, axis 99.1 vs 100.4 deg). Beta does not (-0.60 vs +1.06 px/unit).
-- **Label leak test** (`verify/leak_test.py`, 13 checks): predictions do not depend on the image's own label; a deliberately leaky predictor is caught; shuffled labels are far worse (2960 / 210 vs 16 / 5 units).
+- **Independent session** (`results/two_sessions.png`; the earlier session's 23 pole positions are in `data/tables/earlier_session_poles.csv`, and its raw files were removed from the repo in the cleanup but remain in git history): alpha reproduces (0.267 vs 0.249 px/unit, axis 99.1 vs 100.4 deg). Beta does not (-0.60 vs +1.06 px/unit).
+- **Label leak test** (`src/verify/leak_test.py`, 13 checks): predictions do not depend on the image's own label; a deliberately leaky predictor is caught; shuffled labels are far worse (2960 / 210 vs 16 / 5 units).
 - **Pole noise vs actual error:** line resampling gives 3-7 px; the rest of the error comes from the labels, not the detector.
-- Reproduce: `verify/check_scales.py`, `pole_uncertainty.py`, `clean_calibration.py`, `extrapolation_tests.py`, `old_data_check.py`, `leak_test.py`, `clean_performance.py`, `make_figures.py`.
+- Reproduce: `python -m src.verify.<name>` for `check_scales`, `pole_uncertainty`, `clean_calibration`, `extrapolation_tests`, `earlier_session_check`, `leak_test`, `clean_performance`, `make_figures`.
 
 ## 5. Limitations (state these plainly)
 1. **Beta is unexplained.** The stage reads 0.01 deg per unit on both axes (TIF metadata), but beta moves the pattern about 4.3x more than alpha, with the opposite sign and a different size in an earlier session. Beta needs recalibrating per session; alpha transfers.
